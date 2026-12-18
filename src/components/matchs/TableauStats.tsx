@@ -83,7 +83,7 @@ export function TableauStats({
         <td>{v(l, s.ctr)}</td>
         <td>{v(l, s.bp)}</td>
         <td>{v(l, s.fautes)}</td>
-        <td className={s.plusMoins > 0 ? "text-green-600" : s.plusMoins < 0 ? "text-danger" : ""}>
+        <td className={s.plusMoins > 0 ? "text-succes" : s.plusMoins < 0 ? "text-danger" : ""}>
           {s.plusMoins > 0 ? "+" : ""}
           {Number.isInteger(s.plusMoins) ? s.plusMoins : s.plusMoins.toFixed(1)}
         </td>
@@ -112,7 +112,7 @@ export function TableauStats({
   ];
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-bord bg-surface">
+    <div className="overflow-x-auto rounded-lg border border-bord bg-surface">
       <table className="w-full text-center text-sm tabular-nums [&_td]:px-2 [&_td]:py-2">
         <thead className="text-xs text-doux">
           <tr>

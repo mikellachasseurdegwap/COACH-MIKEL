@@ -42,6 +42,7 @@ import {
   type TypeAction,
 } from "@/lib/regles-matchs";
 import { calculerMatch, tempsAbsolu } from "@/lib/stats-matchs";
+import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronLeft, ChevronRight, Flag, Pause, Play, Undo2 } from "lucide-react";
 
 // ------------------------------------------------------------------ Outils
 
@@ -88,19 +89,19 @@ function vibrer() {
 
 // Boutons d'action d'un joueur (ordre pensé pour le pouce : les tirs en haut).
 const BOUTONS: { type: TypeAction; texte: string; style: string }[] = [
-  { type: "tir2_reussi", texte: "2 pts ✓", style: "bg-green-600 text-white" },
-  { type: "tir2_rate", texte: "2 pts ✗", style: "bg-surface border-2 border-danger text-danger" },
-  { type: "tir3_reussi", texte: "3 pts ✓", style: "bg-green-600 text-white" },
-  { type: "tir3_rate", texte: "3 pts ✗", style: "bg-surface border-2 border-danger text-danger" },
-  { type: "lf_reussi", texte: "LF ✓", style: "bg-green-600 text-white" },
-  { type: "lf_rate", texte: "LF ✗", style: "bg-surface border-2 border-danger text-danger" },
+  { type: "tir2_reussi", texte: "2 pts réussi", style: "bg-succes text-white" },
+  { type: "tir2_rate", texte: "2 pts raté", style: "bg-surface border-2 border-danger text-danger" },
+  { type: "tir3_reussi", texte: "3 pts réussi", style: "bg-succes text-white" },
+  { type: "tir3_rate", texte: "3 pts raté", style: "bg-surface border-2 border-danger text-danger" },
+  { type: "lf_reussi", texte: "LF réussi", style: "bg-succes text-white" },
+  { type: "lf_rate", texte: "LF raté", style: "bg-surface border-2 border-danger text-danger" },
   { type: "rebond_off", texte: "Rebond off.", style: "bg-nuit text-white" },
   { type: "rebond_def", texte: "Rebond déf.", style: "bg-nuit text-white" },
   { type: "passe_d", texte: "Passe D", style: "bg-nuit text-white" },
   { type: "interception", texte: "Interception", style: "bg-nuit text-white" },
   { type: "contre", texte: "Contre", style: "bg-nuit text-white" },
-  { type: "balle_perdue", texte: "Balle perdue", style: "bg-surface border-2 border-bord" },
-  { type: "faute", texte: "Faute", style: "bg-surface border-2 border-bord" },
+  { type: "balle_perdue", texte: "Balle perdue", style: "bg-surface border border-bord" },
+  { type: "faute", texte: "Faute", style: "bg-surface border border-bord" },
 ];
 
 const TIRS_A_PLACER: TypeAction[] = ["tir2_reussi", "tir2_rate", "tir3_reussi", "tir3_rate"];
@@ -322,7 +323,7 @@ function PriseDirect({ id }: { id: string }) {
         { joueur_id: selection, type: "sortie", x: null, y: null },
         { joueur_id: jid, type: "entree", x: null, y: null },
       ]);
-      setMessage(`🔁 ${entrant} remplace ${nomJoueur(parId.get(selection))}`);
+      setMessage(`${entrant} remplace ${nomJoueur(parId.get(selection))}`);
       setSelection(null);
     } else if (surTerrain.size < 5) {
       noter([{ joueur_id: jid, type: "entree", x: null, y: null }]);
@@ -385,7 +386,7 @@ function PriseDirect({ id }: { id: string }) {
   async function lancerMatch() {
     if (cinqChoisi.length === 0) return;
     noter(cinqChoisi.map((jid) => ({ joueur_id: jid, type: "entree" as const, x: null, y: null })));
-    setMessage("C'est parti ! Lance le chrono ▶️");
+    setMessage("C'est parti ! Lance le chrono.");
   }
 
   async function terminer() {
@@ -408,44 +409,44 @@ function PriseDirect({ id }: { id: string }) {
       {/* ---- Tableau de marque ---- */}
       <div className="sticky top-0 z-[5] -mx-4 bg-nuit px-4 py-3 text-white shadow-lg">
         <div className="flex items-center justify-between gap-2">
-          <Link href={`/matchs/${id}`} aria-label="Retour à la fiche du match" className="flex h-12 w-10 items-center text-2xl">
-            ←
+          <Link href={`/matchs/${id}`} aria-label="Retour à la fiche du match" className="-ml-2 flex h-12 w-10 items-center justify-center">
+            <ChevronLeft aria-hidden size={28} />
           </Link>
           <div className="text-center">
             <p className="text-xs opacity-80">Nous</p>
-            <p className="text-4xl font-extrabold tabular-nums">{calcul.nous}</p>
+            <p className="font-display text-5xl leading-none font-bold tabular-nums">{calcul.nous}</p>
           </div>
           <div className="text-center">
-            <p className="text-sm font-bold text-orange">{nomPeriode(chrono.periode, match.nb_periodes)}</p>
-            <p className={`text-3xl font-extrabold tabular-nums ${chrono.lanceA === null ? "opacity-70" : ""}`}>
+            <p className="font-display text-sm font-bold tracking-wide text-orange uppercase">{nomPeriode(chrono.periode, match.nb_periodes)}</p>
+            <p className={`font-display text-4xl leading-none font-bold tabular-nums ${chrono.lanceA === null ? "opacity-70" : ""}`}>
               {formatChrono(duree - ecoule)}
             </p>
           </div>
           <div className="text-center">
             <p className="max-w-24 truncate text-xs opacity-80">{match.adversaire}</p>
-            <p className="text-4xl font-extrabold tabular-nums">{calcul.eux}</p>
+            <p className="font-display text-5xl leading-none font-bold tabular-nums">{calcul.eux}</p>
           </div>
         </div>
         <div className="mt-2 grid grid-cols-[1fr_2fr_1fr] gap-2">
-          <button onClick={() => ajuster(-10)} className="min-h-12 rounded-xl bg-white/10 font-bold">−10 s</button>
-          <button onClick={marcheArret} className="min-h-12 rounded-xl bg-orange text-lg font-extrabold text-nuit">
-            {chrono.lanceA === null ? "▶️ Lancer" : "⏸ Pause"}
+          <button onClick={() => ajuster(-10)} className="min-h-12 rounded-md bg-white/10 font-bold">−10 s</button>
+          <button onClick={marcheArret} className="flex min-h-12 items-center justify-center gap-2 rounded-md bg-orange font-display text-lg font-bold text-[#131c31] uppercase">
+            {chrono.lanceA === null ? <><Play aria-hidden size={20} /> Lancer</> : <><Pause aria-hidden size={20} /> Pause</>}
           </button>
-          <button onClick={() => ajuster(10)} className="min-h-12 rounded-xl bg-white/10 font-bold">+10 s</button>
+          <button onClick={() => ajuster(10)} className="min-h-12 rounded-md bg-white/10 font-bold">+10 s</button>
         </div>
       </div>
 
       {/* État de l'envoi */}
       <p className={`text-center text-sm font-semibold ${enAttente === 0 ? "text-doux" : reseauOk ? "text-doux" : "text-danger"}`}>
         {enAttente === 0
-          ? "☁️ Tout est enregistré"
+          ? "Tout est enregistré"
           : reseauOk
-            ? `⏳ Envoi de ${enAttente} action(s)…`
-            : `📵 Pas de réseau : ${enAttente} action(s) gardée(s) sur le téléphone`}
+            ? `Envoi de ${enAttente} action(s)…`
+            : `Pas de réseau : ${enAttente} action(s) gardée(s) sur le téléphone`}
       </p>
       <MessageErreur>{erreur}</MessageErreur>
       {message && (
-        <p role="status" className="rounded-xl bg-orange/15 p-3 text-center font-semibold">
+        <p role="status" className="rounded-md bg-orange/15 p-3 text-center font-semibold">
           {message}
         </p>
       )}
@@ -465,7 +466,7 @@ function PriseDirect({ id }: { id: string }) {
                   onClick={() =>
                     setCinqChoisi((c) => (choisi ? c.filter((x) => x !== j.id) : c.length < 5 ? [...c, j.id] : c))
                   }
-                  className={`min-h-14 rounded-2xl px-3 font-bold ${choisi ? "bg-orange text-nuit" : "border-2 border-bord bg-surface"}`}
+                  className={`min-h-14 rounded-lg px-3 font-bold ${choisi ? "bg-orange text-nuit" : "border border-bord bg-surface"}`}
                 >
                   {nomJoueur(j)}
                 </button>
@@ -494,11 +495,11 @@ function PriseDirect({ id }: { id: string }) {
                       setSelection(choisi ? null : j.id);
                       setTirAPlacer(null);
                     }}
-                    className={`min-h-20 rounded-2xl p-2 text-center transition ${
-                      choisi ? "bg-orange text-nuit ring-4 ring-orange/40" : "bg-surface border-2 border-bord"
+                    className={`min-h-20 rounded-lg p-2 text-center transition ${
+                      choisi ? "bg-orange text-nuit ring-4 ring-orange/40" : "bg-surface border border-bord"
                     }`}
                   >
-                    <span className="block text-2xl font-extrabold">{j.numero ?? "–"}</span>
+                    <span className="block text-2xl font-bold">{j.numero ?? "–"}</span>
                     <span className="block truncate text-sm font-semibold">{j.prenom}</span>
                     <span className={`block text-xs ${fautes >= FAUTES_MAX - 1 ? "font-bold text-danger" : "text-doux"}`}>
                       {l?.pts ?? 0} pts · {fautes} F
@@ -530,13 +531,13 @@ function PriseDirect({ id }: { id: string }) {
                     <button
                       key={b.type}
                       onClick={() => action(b.type)}
-                      className={`min-h-14 rounded-2xl text-lg font-extrabold active:scale-[0.97] ${b.style}`}
+                      className={`min-h-14 rounded-md font-display text-lg font-bold active:translate-y-px ${b.style}`}
                     >
                       {b.texte}
                     </button>
                   ))}
-                  <button onClick={sortir} className="min-h-14 rounded-2xl border-2 border-bord bg-surface font-bold">
-                    ⬇️ Sortir
+                  <button onClick={sortir} className="flex min-h-14 items-center justify-center gap-2 rounded-md border border-bord bg-surface font-display text-lg font-bold">
+                    <ArrowDown aria-hidden size={20} /> Sortir
                   </button>
                 </div>
                 <p className="text-sm text-doux">Changement : touche maintenant le remplaçant sur le banc.</p>
@@ -555,9 +556,9 @@ function PriseDirect({ id }: { id: string }) {
                   <button
                     key={j.id}
                     onClick={() => toucherBanc(j.id)}
-                    className="min-h-12 rounded-full border-2 border-bord bg-surface px-4 font-semibold"
+                    className="inline-flex min-h-12 items-center gap-1.5 rounded-md border border-bord bg-surface px-3 font-semibold"
                   >
-                    {selection && surTerrain.has(selection) ? "🔁 " : "⬆️ "}
+                    {selection && surTerrain.has(selection) ? <ArrowLeftRight aria-hidden size={16} /> : <ArrowUp aria-hidden size={16} />}
                     {nomJoueur(j)}
                     <span className="ml-1 text-xs text-doux">{calcul.joueurs[j.id]?.fautes ?? 0} F</span>
                   </button>
@@ -571,7 +572,7 @@ function PriseDirect({ id }: { id: string }) {
             <h2 className="font-bold">Points de {match.adversaire}</h2>
             <div className="grid grid-cols-3 gap-2">
               {(["adv_1", "adv_2", "adv_3"] as const).map((t, i) => (
-                <button key={t} onClick={() => pointsAdverses(t)} className="min-h-14 rounded-2xl bg-danger text-xl font-extrabold text-white">
+                <button key={t} onClick={() => pointsAdverses(t)} className="min-h-14 rounded-lg bg-danger text-xl font-bold text-white">
                   +{i + 1}
                 </button>
               ))}
@@ -583,7 +584,7 @@ function PriseDirect({ id }: { id: string }) {
       {/* ---- Dernières actions + annuler ---- */}
       {actions.length > 0 && (
         <section className="space-y-2">
-          <Bouton variante="secondaire" onClick={annuler}>↩️ Annuler la dernière action</Bouton>
+          <Bouton variante="secondaire" onClick={annuler}><Undo2 aria-hidden /> Annuler la dernière action</Bouton>
           <ul className="space-y-1 text-sm">
             {dernieres.map((a) => (
               <li key={a.id} className="flex justify-between gap-2 rounded-lg bg-surface px-3 py-2">
@@ -616,14 +617,14 @@ function PriseDirect({ id }: { id: string }) {
         </label>
         <div className="grid grid-cols-2 gap-2">
           <Bouton variante="secondaire" onClick={periodePrecedente} disabled={chrono.periode <= 1}>
-            ◀ Période préc.
+            <ChevronLeft aria-hidden /> Période préc.
           </Bouton>
           <Bouton variante="secondaire" onClick={periodeSuivante}>
-            Période suiv. ▶
+            Période suiv. <ChevronRight aria-hidden />
           </Bouton>
         </div>
         <Bouton variante="secondaire" onClick={terminer}>
-          🏁 Fin du match
+          <Flag aria-hidden /> Fin du match
         </Bouton>
       </section>
     </div>

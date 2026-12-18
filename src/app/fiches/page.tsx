@@ -54,7 +54,7 @@ function ListeFiches() {
               type="button"
               disabled={creation}
               onClick={() => partirDe(m.id)}
-              className="min-h-24 rounded-2xl border-2 border-bord bg-surface p-3 text-left hover:border-orange disabled:opacity-50"
+              className="min-h-24 rounded-lg border border-bord bg-surface p-3 text-left hover:border-orange disabled:opacity-50"
             >
               <span className="block font-bold">{m.nom}</span>
               <span className="block text-sm text-doux">{m.description}</span>

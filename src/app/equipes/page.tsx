@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Protege } from "@/components/Session";
 import { FormEquipe } from "@/components/FormEquipe";
-import { Bouton, Carte, Chargement, MessageErreur, TitrePage } from "@/components/ui";
+import { Bouton, Carte, Chargement, MessageErreur, TitrePage, LISTE, LIGNE } from "@/components/ui";
 import { creerEquipe, listerEquipes, type Equipe } from "@/lib/donnees";
 import { messageErreur } from "@/lib/regles";
+import { ChevronRight, Plus } from "lucide-react";
 
 function ListeEquipes() {
   const router = useRouter();
@@ -42,21 +43,19 @@ function ListeEquipes() {
         <p className="text-doux">Tu n&apos;as pas encore d&apos;équipe. Crée la première ci-dessous.</p>
       )}
 
-      <ul className="space-y-3">
+      <ul className={equipes.length ? LISTE : ""}>
         {equipes.map((e) => (
           <li key={e.id}>
-            <Link href={`/equipes/${e.id}`} className="block">
-              <Carte className="flex items-center justify-between hover:border-orange">
-                <div>
-                  <p className="text-lg font-bold">{e.nom}</p>
-                  <p className="text-doux">
-                    {e.categorie} · {e.saison}
-                  </p>
-                </div>
-                <span className="rounded-full bg-orange/15 px-3 py-1 font-bold text-texte">
-                  {e.nb_joueurs} {e.nb_joueurs === 1 ? "joueur" : "joueurs"}
-                </span>
-              </Carte>
+            <Link href={`/equipes/${e.id}`} className={LIGNE}>
+              <span className="w-14 font-display text-3xl leading-none font-bold">{e.nom}</span>
+              <span className="flex-1 text-doux">
+                {e.categorie} · saison {e.saison}
+              </span>
+              <span className="chiffres text-right">
+                <span className="block font-display text-2xl leading-none font-bold">{e.nb_joueurs}</span>
+                <span className="text-xs text-doux">{e.nb_joueurs === 1 ? "joueur" : "joueurs"}</span>
+              </span>
+              <ChevronRight aria-hidden size={20} className="text-doux" />
             </Link>
           </li>
         ))}
@@ -74,7 +73,7 @@ function ListeEquipes() {
           />
         </Carte>
       ) : (
-        <Bouton onClick={() => setFormOuvert(true)}>+ Nouvelle équipe</Bouton>
+        <Bouton onClick={() => setFormOuvert(true)}><Plus aria-hidden /> Nouvelle équipe</Bouton>
       )}
     </div>
   );

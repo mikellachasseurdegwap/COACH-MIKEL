@@ -21,7 +21,7 @@ export function EtatReseau() {
       const { envoyes, restants } = await synchroniser();
       setEnAttente(restants);
       if (envoyes > 0) {
-        setMessage(`✅ ${envoyes} changement${envoyes > 1 ? "s" : ""} envoyé${envoyes > 1 ? "s" : ""}`);
+        setMessage(`${envoyes} changement${envoyes > 1 ? "s" : ""} envoyé${envoyes > 1 ? "s" : ""}`);
         setTimeout(() => setMessage(""), 3000);
       }
     }
@@ -55,8 +55,8 @@ export function EtatReseau() {
 
   return (
     <div role="status" className="sticky top-0 z-20 bg-nuit px-4 py-2 text-center text-sm font-semibold text-white print:hidden">
-      {!enLigne && "📴 Hors ligne : tu peux continuer, tout sera envoyé au retour du réseau. "}
-      {enAttente > 0 && `⏳ ${enAttente} changement${enAttente > 1 ? "s" : ""} en attente.`}
+      {!enLigne && "Hors ligne : tu peux continuer, tout sera envoyé au retour du réseau. "}
+      {enAttente > 0 && `${enAttente} changement${enAttente > 1 ? "s" : ""} en attente.`}
       {message}
     </div>
   );

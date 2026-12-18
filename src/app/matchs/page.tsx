@@ -12,12 +12,13 @@ import { listerEquipes, type Equipe } from "@/lib/donnees";
 import { creerMatch, listerMatchs } from "@/lib/donnees-matchs";
 import { LIEUX, STATUTS_MATCH, dateCourte, matchVide, messageErreurMatch, type MatchListe } from "@/lib/regles-matchs";
 import { issue, scoreFinal } from "@/lib/stats-matchs";
+import { Bus, ChartColumn, House, Play, Plus } from "lucide-react";
 
 /** Clé de mémoire du téléphone : dernière équipe choisie. */
 const CLE_EQUIPE = "coach-mikel:matchs:equipe";
 
 const PASTILLES = {
-  victoire: { texte: "V", classe: "bg-green-600 text-white" },
+  victoire: { texte: "V", classe: "bg-succes text-white" },
   defaite: { texte: "D", classe: "bg-danger text-white" },
   nul: { texte: "N", classe: "bg-bord text-texte" },
 };
@@ -29,11 +30,11 @@ function LigneMatch({ m }: { m: MatchListe }) {
     <li>
       <Link href={`/matchs/${m.id}`} className="flex min-h-16 items-center gap-3 px-4 py-2 hover:bg-orange/10">
         <span
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-extrabold ${
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md font-display text-lg font-bold ${
             resultat ? PASTILLES[resultat].classe : m.statut === "en_cours" ? "bg-orange text-nuit" : "bg-nuit text-white"
           }`}
         >
-          {resultat ? PASTILLES[resultat].texte : m.statut === "en_cours" ? "▶" : m.lieu === "domicile" ? "🏠" : "🚌"}
+          {resultat ? PASTILLES[resultat].texte : m.statut === "en_cours" ? <Play aria-hidden size={18} /> : m.lieu === "domicile" ? <House aria-label="Domicile" size={18} /> : <Bus aria-label="Extérieur" size={18} />}
         </span>
         <span className="flex-1">
           <span className="block font-semibold">{m.adversaire}</span>
@@ -43,7 +44,7 @@ function LigneMatch({ m }: { m: MatchListe }) {
           </span>
         </span>
         {score ? (
-          <span className="text-lg font-extrabold tabular-nums">
+          <span className="text-lg font-bold tabular-nums">
             {score.nous}-{score.eux}
           </span>
         ) : (
@@ -123,8 +124,8 @@ function Calendrier() {
             role="tab"
             aria-selected={e.id === equipeId}
             onClick={() => choisir(e.id)}
-            className={`min-h-12 shrink-0 rounded-full px-5 font-bold ${
-              e.id === equipeId ? "bg-nuit text-white" : "border-2 border-bord bg-surface"
+            className={`min-h-12 shrink-0 rounded-md px-5 font-bold ${
+              e.id === equipeId ? "bg-nuit text-white" : "border border-bord bg-surface"
             }`}
           >
             {e.nom}
@@ -134,7 +135,7 @@ function Calendrier() {
 
       <MessageErreur>{erreur}</MessageErreur>
 
-      {equipe && <BoutonLien href={`/matchs/stats/${equipe.id}`} variante="secondaire">📊 Stats de la saison {equipe.nom}</BoutonLien>}
+      {equipe && <BoutonLien href={`/matchs/stats/${equipe.id}`} variante="secondaire"><ChartColumn aria-hidden /> Stats de la saison {equipe.nom}</BoutonLien>}
 
       {ajoutOuvert && equipe ? (
         <Carte>
@@ -153,7 +154,7 @@ function Calendrier() {
           </button>
         </Carte>
       ) : (
-        <Bouton onClick={() => setAjoutOuvert(true)}>+ Ajouter un match</Bouton>
+        <Bouton onClick={() => setAjoutOuvert(true)}><Plus aria-hidden /> Ajouter un match</Bouton>
       )}
 
       {matchs === null ? (
@@ -165,7 +166,7 @@ function Calendrier() {
             {aVenir.length === 0 ? (
               <p className="text-doux">Aucun match prévu.</p>
             ) : (
-              <ul className="divide-y divide-bord overflow-hidden rounded-2xl border border-bord bg-surface">
+              <ul className="divide-y divide-bord overflow-hidden rounded-lg border border-bord bg-surface">
                 {aVenir.map((m) => (
                   <LigneMatch key={m.id} m={m} />
                 ))}
@@ -177,7 +178,7 @@ function Calendrier() {
             {joues.length === 0 ? (
               <p className="text-doux">Pas encore de match joué.</p>
             ) : (
-              <ul className="divide-y divide-bord overflow-hidden rounded-2xl border border-bord bg-surface">
+              <ul className="divide-y divide-bord overflow-hidden rounded-lg border border-bord bg-surface">
                 {joues.map((m) => (
                   <LigneMatch key={m.id} m={m} />
                 ))}

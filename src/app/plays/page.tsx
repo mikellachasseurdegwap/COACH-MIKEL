@@ -6,11 +6,12 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Protege } from "@/components/Session";
-import { Bouton, Carte, Champ, Chargement, MessageErreur, Selecteur, TitrePage } from "@/components/ui";
+import { Bouton, Carte, Champ, Chargement, MessageErreur, Selecteur, TitrePage, LISTE, LIGNE } from "@/components/ui";
 import { listerEquipes, type Equipe } from "@/lib/donnees";
 import { creerPlay, listerPlays, type ResumePlay } from "@/lib/donnees-plays";
 import { messageErreur } from "@/lib/regles";
 import { THEMES_PLAYS, contenuDeDepart, filtrerPlays, type Terrain } from "@/lib/regles-plays";
+import { Plus, Star } from "lucide-react";
 
 function ListePlays() {
   const router = useRouter();
@@ -81,7 +82,7 @@ function ListePlays() {
         </Carte>
       ) : (
         <Bouton type="button" onClick={() => setChoixTerrain(true)}>
-          + Nouveau play
+          <Plus aria-hidden /> Nouveau play
         </Bouton>
       )}
 
@@ -114,14 +115,13 @@ function ListePlays() {
       )}
       {plays.length > 0 && visibles.length === 0 && <p className="text-doux">Aucun play ne correspond.</p>}
 
-      <ul className="space-y-3">
+      <ul className={visibles.length ? LISTE : ""}>
         {visibles.map((p) => (
           <li key={p.id}>
-            <Link href={`/plays/${p.id}`} className="block">
-              <Carte className="flex items-center justify-between gap-3 hover:border-orange">
+            <Link href={`/plays/${p.id}`} className={`${LIGNE} justify-between`}>
                 <div className="min-w-0">
-                  <p className="truncate text-lg font-bold">
-                    {p.favori && "⭐ "}
+                  <p className="flex items-center gap-1.5 truncate text-lg font-semibold">
+                    {p.favori && <Star aria-label="Favori" size={16} className="shrink-0 fill-orange text-orange" />}
                     {p.titre}
                   </p>
                   <p className="text-doux">
@@ -130,10 +130,9 @@ function ListePlays() {
                       .join(" · ")}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-orange/15 px-3 py-1 font-bold">
+                <span className="chiffres shrink-0 text-right text-sm text-doux">
                   {p.nb_etapes} {p.nb_etapes === 1 ? "étape" : "étapes"}
                 </span>
-              </Carte>
             </Link>
           </li>
         ))}

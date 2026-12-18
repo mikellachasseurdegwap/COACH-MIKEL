@@ -1,22 +1,20 @@
 "use client";
 // Page d'accueil : présente l'appli, ou envoie le coach connecté vers ses équipes.
 import { useSession } from "@/components/Session";
-import { BoutonLien, Carte } from "@/components/ui";
+import { BoutonLien } from "@/components/ui";
 
 export default function Accueil() {
   const { connecte } = useSession();
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-3xl font-extrabold leading-tight">
-        Le bureau du coach,
-        <br />
-        <span className="text-orange">dans ta poche.</span>
-      </h1>
-      <p className="text-lg text-doux">
-        Tes équipes, tes joueurs, tes séances et tes matchs au même endroit. Simple, en français, et
-        tes données restent à toi.
-      </p>
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <h1 className="text-4xl leading-none font-bold">Le bureau du coach</h1>
+        <p className="text-lg text-doux">
+          Tes équipes U11 et U18, tes séances, tes plays et tes matchs au même endroit. Ça marche aussi au
+          gymnase sans réseau.
+        </p>
+      </div>
 
       {connecte ? (
         <BoutonLien href="/equipes">Voir mes équipes</BoutonLien>
@@ -24,13 +22,13 @@ export default function Accueil() {
         <BoutonLien href="/connexion">Se connecter</BoutonLien>
       )}
 
-      <Carte>
-        <ul className="space-y-2">
-          <li>✅ Pas de pub, pas de revente de données.</li>
-          <li>✅ Tu peux tout exporter et tout supprimer.</li>
-          <li>✅ Accord des parents pour les moins de 15 ans.</li>
-        </ul>
-      </Carte>
+      <section className="border-t border-bord pt-4 text-doux">
+        <h2 className="mb-1 text-lg font-semibold text-texte">Tes données</h2>
+        <p>
+          Pas de pub et pas de revente. Tu peux tout exporter ou tout supprimer depuis Mon compte. L&apos;accord
+          des parents est demandé pour les moins de 15 ans.
+        </p>
+      </section>
     </div>
   );
 }

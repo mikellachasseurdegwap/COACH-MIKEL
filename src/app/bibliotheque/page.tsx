@@ -6,9 +6,10 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Protege } from "@/components/Session";
-import { BoutonLien, Carte, Chargement, Champ, MessageErreur, Pastille, Selecteur, TitrePage } from "@/components/ui";
+import { BoutonLien, Chargement, Champ, MessageErreur, Pastille, Selecteur, TitrePage, LISTE } from "@/components/ui";
 import { listerExercices, type Exercice } from "@/lib/donnees-seances";
 import { CATEGORIES, THEMES, filtrerExercices, messageErreur } from "@/lib/regles";
+import { Accessibility, Plus, Star } from "lucide-react";
 
 function Bibliotheque() {
   const [liste, setListe] = useState<Exercice[] | null>(null);
@@ -39,7 +40,7 @@ function Bibliotheque() {
     <div className="space-y-4">
       <TitrePage>Bibliothèque</TitrePage>
       <MessageErreur>{erreur}</MessageErreur>
-      <BoutonLien href="/bibliotheque/nouveau">+ Nouvel exercice</BoutonLien>
+      <BoutonLien href="/bibliotheque/nouveau"><Plus aria-hidden /> Nouvel exercice</BoutonLien>
 
       <Champ label="Chercher" type="search" placeholder="Ex. : tir, écran, dribble…" value={texte} onChange={(e) => setTexte(e.target.value)} />
       <div className="grid grid-cols-2 gap-3">
@@ -60,29 +61,28 @@ function Bibliotheque() {
         <button
           onClick={() => setAdaptes(!adaptes)}
           aria-pressed={adaptes}
-          className={`min-h-12 flex-1 rounded-xl border-2 font-semibold ${adaptes ? "border-orange bg-orange/20" : "border-bord"}`}
+          className={`flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md border font-semibold ${adaptes ? "border-orange bg-orange/10 ring-1 ring-orange" : "border-bord bg-surface"}`}
         >
-          ♿ Exercices adaptés
+          <Accessibility aria-hidden size={18} /> Exercices adaptés
         </button>
         <button
           onClick={() => setFavoris(!favoris)}
           aria-pressed={favoris}
-          className={`min-h-12 flex-1 rounded-xl border-2 font-semibold ${favoris ? "border-orange bg-orange/20" : "border-bord"}`}
+          className={`flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md border font-semibold ${favoris ? "border-orange bg-orange/10 ring-1 ring-orange" : "border-bord bg-surface"}`}
         >
-          ⭐ Favoris
+          <Star aria-hidden size={18} /> Favoris
         </button>
       </div>
 
       <p className="text-doux">
         {resultats.length} exercice{resultats.length > 1 ? "s" : ""}
       </p>
-      <ul className="space-y-3">
+      <ul className={resultats.length ? LISTE : ""}>
         {resultats.map((e) => (
           <li key={e.id}>
-            <Link href={`/bibliotheque/${e.id}`} className="block">
-              <Carte className="hover:border-orange">
-                <p className="text-lg font-bold">
-                  {e.favori && "⭐ "}
+            <Link href={`/bibliotheque/${e.id}`} className="block px-4 py-3 hover:bg-orange/5">
+                <p className="flex items-center gap-1.5 text-lg leading-snug font-semibold">
+                  {e.favori && <Star aria-label="Favori" size={16} className="shrink-0 fill-orange text-orange" />}
                   {e.titre}
                 </p>
                 <p className="mt-1 text-doux">{e.objectif}</p>
@@ -90,9 +90,12 @@ function Bibliotheque() {
                   <Pastille>{e.theme}</Pastille>
                   <Pastille>{e.duree_min} min</Pastille>
                   {e.categories.length === 0 ? <Pastille>Tous</Pastille> : <Pastille>{e.categories.join(", ")}</Pastille>}
-                  {e.adaptations && <Pastille>♿ adapté</Pastille>}
+                  {e.adaptations && (
+                    <Pastille>
+                      <Accessibility aria-hidden /> adapté
+                    </Pastille>
+                  )}
                 </div>
-              </Carte>
             </Link>
           </li>
         ))}

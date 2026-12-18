@@ -13,6 +13,7 @@ import { lireProfil, type Profil } from "@/lib/donnees";
 import { lireSeance, type Seance } from "@/lib/donnees-seances";
 import { PARTIES, dureeTotale, horaires, messageErreur, type Partie } from "@/lib/regles";
 import { dateLongue } from "@/lib/dates";
+import { Printer } from "lucide-react";
 
 function Ligne({ titre, texte }: { titre: string; texte?: string | null }) {
   if (!texte?.trim()) return null;
@@ -55,13 +56,13 @@ function Fiche({ id }: { id: string }) {
     <div className="space-y-4">
       <div className="space-y-3 print:hidden">
         <TitrePage retour={`/seances/${id}`}>Fiche de séance</TitrePage>
-        <Bouton onClick={() => window.print()}>🖨️ Imprimer ou enregistrer en PDF</Bouton>
+        <Bouton onClick={() => window.print()}><Printer aria-hidden /> Imprimer ou enregistrer en PDF</Bouton>
         <p className="text-sm text-doux">Astuce : dans la fenêtre d&apos;impression, choisis « Enregistrer en PDF ».</p>
       </div>
 
-      <article className="space-y-4 rounded-2xl border border-bord bg-surface p-4 text-[15px] leading-snug print:border-0 print:p-0">
+      <article className="space-y-4 rounded-lg border border-bord bg-surface p-4 text-[15px] leading-snug print:border-0 print:p-0">
         <header className="border-b-2 border-orange pb-2">
-          <h1 className="text-2xl font-extrabold">Fiche de séance — {seance.equipe_nom}</h1>
+          <h1 className="text-2xl font-bold">Fiche de séance — {seance.equipe_nom}</h1>
           <p className="first-letter:uppercase">
             {dateLongue(seance.date)}
             {seance.heure && ` · ${seance.heure}`}

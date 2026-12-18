@@ -77,7 +77,7 @@ export function TerrainPlay({ options, onAppui, onGlisse, onLache, description }
         ref={canvas}
         role="img"
         aria-label={description}
-        className="block touch-none select-none overflow-hidden rounded-2xl border-4 border-nuit shadow-sm"
+        className="block touch-none select-none overflow-hidden rounded-lg border-4 border-nuit shadow-sm"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           appuye.current = true;

@@ -24,6 +24,7 @@ import { POSTES, messageErreur, trierJoueurs } from "@/lib/regles";
 import { lireAlertes, type Alerte } from "@/lib/donnees-suivi";
 import { lireAssiduite, type Assiduite } from "@/lib/donnees-seances";
 import { MESSAGE_ALERTE } from "@/lib/regles-suivi";
+import { CalendarDays, Pencil, Plus, TriangleAlert } from "lucide-react";
 
 function DetailEquipe({ id }: { id: string }) {
   const router = useRouter();
@@ -73,8 +74,8 @@ function DetailEquipe({ id }: { id: string }) {
 
       {/* ---- Alertes bien-être ---- */}
       {alertes.length > 0 && (
-        <div role="alert" className="space-y-2 rounded-2xl border-2 border-danger/60 bg-danger/10 p-3">
-          <p className="font-bold text-danger">⚠️ Joueurs à surveiller</p>
+        <div role="alert" className="space-y-2 rounded-lg border-2 border-danger/60 bg-danger/10 p-3">
+          <p className="flex items-center gap-1.5 font-bold text-danger"><TriangleAlert aria-hidden size={18} /> Joueurs à surveiller</p>
           <ul className="space-y-1">
             {alertes.map((a) => (
               <li key={a.joueur_id}>
@@ -95,7 +96,7 @@ function DetailEquipe({ id }: { id: string }) {
           Effectif <span className="text-doux">({joueurs.length})</span>
         </h2>
         {joueurs.length === 0 && <p className="text-doux">Aucun joueur pour l&apos;instant.</p>}
-        <ul className="divide-y divide-bord overflow-hidden rounded-2xl border border-bord bg-surface">
+        <ul className="divide-y divide-bord overflow-hidden rounded-lg border border-bord bg-surface">
           {joueurs.map((j) => (
             <li key={j.id}>
               <Link href={`/joueurs/${j.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-orange/10">
@@ -124,7 +125,7 @@ function DetailEquipe({ id }: { id: string }) {
       </section>
 
       <BoutonLien href={`/seances`} variante="secondaire">
-        📋 Séances de l&apos;équipe
+        <CalendarDays aria-hidden /> Séances de l&apos;équipe
       </BoutonLien>
 
       {ajoutOuvert ? (
@@ -143,7 +144,7 @@ function DetailEquipe({ id }: { id: string }) {
           </button>
         </Carte>
       ) : (
-        <Bouton onClick={() => setAjoutOuvert(true)}>+ Ajouter un joueur</Bouton>
+        <Bouton onClick={() => setAjoutOuvert(true)}><Plus aria-hidden /> Ajouter un joueur</Bouton>
       )}
 
       {/* ---- Réglages de l'équipe ---- */}
@@ -175,7 +176,7 @@ function DetailEquipe({ id }: { id: string }) {
         </Carte>
       ) : (
         <Bouton variante="secondaire" onClick={() => setReglagesOuverts(true)}>
-          ⚙️ Modifier l&apos;équipe
+          <Pencil aria-hidden /> Modifier l&apos;équipe
         </Bouton>
       )}
     </div>

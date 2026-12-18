@@ -66,14 +66,14 @@ function FicheJoueur({ id }: { id: string }) {
       </TitrePage>
       <MessageErreur>{erreur}</MessageErreur>
 
-      <div role="tablist" className="grid grid-cols-4 gap-1 rounded-2xl bg-bord/50 p-1">
+      <div role="tablist" className="grid grid-cols-4 gap-1 rounded-lg bg-bord/50 p-1">
         {ONGLETS.map((o) => (
           <button
             key={o.cle}
             role="tab"
             aria-selected={onglet === o.cle}
             onClick={() => setOnglet(o.cle)}
-            className={`min-h-12 rounded-xl text-sm font-bold ${onglet === o.cle ? "bg-surface shadow" : "text-doux"}`}
+            className={`min-h-12 rounded-md text-sm font-bold ${onglet === o.cle ? "bg-surface shadow" : "text-doux"}`}
           >
             {o.label}
           </button>
@@ -101,7 +101,7 @@ function FicheJoueur({ id }: { id: string }) {
         />
         {enregistre && (
           <p role="status" className="mt-3 text-center font-semibold text-texte">
-            ✅ Enregistré
+            Enregistré
           </p>
         )}
       </Carte>

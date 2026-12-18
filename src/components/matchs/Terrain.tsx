@@ -43,7 +43,7 @@ export function Terrain({
       onClick={toucher}
       role={onToucher ? "button" : "img"}
       aria-label={onToucher ? "Touche l'endroit du tir" : "Carte des tirs"}
-      className={`w-full touch-manipulation rounded-xl text-nuit/70 dark:text-white/60 ${onToucher ? "cursor-crosshair" : ""} ${className}`}
+      className={`w-full touch-manipulation rounded-md text-nuit/70 dark:text-white/60 ${onToucher ? "cursor-crosshair" : ""} ${className}`}
       style={{ background: "var(--bois-1)" }}
     >
       {/* Contour et ligne médiane */}

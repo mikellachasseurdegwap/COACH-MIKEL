@@ -62,7 +62,7 @@ function LigneCompare({
   const meilleurA = a !== null && b !== null && a !== b && (plusPetitMieux ? a < b : a > b);
   const meilleurB = a !== null && b !== null && a !== b && !meilleurA;
   const cellule = (v: number | null, meilleur: boolean) => (
-    <td className={`px-2 py-2 text-center tabular-nums ${meilleur ? "font-extrabold text-orange" : ""}`}>
+    <td className={`px-2 py-2 text-center tabular-nums ${meilleur ? "font-bold text-orange" : ""}`}>
       {v === null ? "–" : `${v}${unite}`}
     </td>
   );
@@ -161,27 +161,27 @@ function StatsSaison({ equipeId }: { equipeId: string }) {
       {/* ---- Bilan ---- */}
       <div className="grid grid-cols-3 gap-2 text-center">
         <Carte>
-          <p className="text-3xl font-extrabold text-green-600">{bilan.victoires}</p>
+          <p className="text-3xl font-bold text-succes">{bilan.victoires}</p>
           <p className="text-sm text-doux">Victoires</p>
         </Carte>
         <Carte>
-          <p className="text-3xl font-extrabold text-danger">{bilan.defaites}</p>
+          <p className="text-3xl font-bold text-danger">{bilan.defaites}</p>
           <p className="text-sm text-doux">Défaites</p>
         </Carte>
         <Carte>
-          <p className="text-3xl font-extrabold">{saison.matchs.length}</p>
+          <p className="text-3xl font-bold">{saison.matchs.length}</p>
           <p className="text-sm text-doux">Matchs{bilan.nuls > 0 ? ` · ${bilan.nuls} nul(s)` : ""}</p>
         </Carte>
         <Carte className="col-span-3">
           <p className="text-sm text-doux">Moyenne par match ({n} avec score)</p>
-          <p className="text-2xl font-extrabold tabular-nums">
+          <p className="text-2xl font-bold tabular-nums">
             {n ? `${(bilan.ptsMarques / n).toFixed(1)} marqués · ${(bilan.ptsEncaisses / n).toFixed(1)} encaissés` : "–"}
           </p>
         </Carte>
       </div>
 
       {bilan.matchsAvecStats === 0 && (
-        <p className="rounded-xl bg-orange/15 p-3">
+        <p className="rounded-md bg-orange/15 p-3">
           Pas encore de stats en direct. Ouvre un match et touche « Prendre les stats en direct » pour remplir cette page.
         </p>
       )}
@@ -196,7 +196,7 @@ function StatsSaison({ equipeId }: { equipeId: string }) {
                 role="tab"
                 aria-selected={mode === m.cle}
                 onClick={() => setMode(m.cle)}
-                className={`min-h-12 flex-1 rounded-full font-bold ${mode === m.cle ? "bg-nuit text-white" : "border-2 border-bord bg-surface"}`}
+                className={`min-h-12 flex-1 rounded-full font-bold ${mode === m.cle ? "bg-nuit text-white" : "border border-bord bg-surface"}`}
               >
                 {m.texte}
               </button>
@@ -224,9 +224,9 @@ function StatsSaison({ equipeId }: { equipeId: string }) {
               ["Rating net", avancees.ratingNet, ""],
               ["Adresse réelle", avancees.ts, "%"],
             ].map(([titre, valeur, unite]) => (
-              <div key={titre as string} className="rounded-xl border border-bord p-3">
+              <div key={titre as string} className="rounded-md border border-bord p-3">
                 <p className="text-sm text-doux">{titre}</p>
-                <p className="text-2xl font-extrabold tabular-nums">{valeur === null ? "–" : `${valeur}${unite}`}</p>
+                <p className="text-2xl font-bold tabular-nums">{valeur === null ? "–" : `${valeur}${unite}`}</p>
               </div>
             ))}
           </div>
@@ -285,7 +285,7 @@ function StatsSaison({ equipeId }: { equipeId: string }) {
           <Terrain tirs={tirs} />
           <div className="grid grid-cols-3 gap-2 text-center">
             {(Object.keys(ZONES_TIR) as ZoneTir[]).map((z) => (
-              <div key={z} className="rounded-xl border border-bord p-2">
+              <div key={z} className="rounded-md border border-bord p-2">
                 <p className="text-xs text-doux">{ZONES_TIR[z]}</p>
                 <p className="font-bold tabular-nums">
                   {zones[z].reussis}/{zones[z].tentes}
@@ -318,7 +318,7 @@ function StatsSaison({ equipeId }: { equipeId: string }) {
             ))}
           </div>
           {moyJ[0] && moyJ[1] && (
-            <div className="overflow-hidden rounded-2xl border border-bord bg-surface">
+            <div className="overflow-hidden rounded-lg border border-bord bg-surface">
               <table className="w-full">
                 <tbody>
                   <LigneCompare titre="Matchs" a={moyJ[0].b.matchs} b={moyJ[1].b.matchs} />
@@ -362,7 +362,7 @@ function StatsSaison({ equipeId }: { equipeId: string }) {
             ))}
           </div>
           {statsM[0] && statsM[1] && (
-            <div className="overflow-hidden rounded-2xl border border-bord bg-surface">
+            <div className="overflow-hidden rounded-lg border border-bord bg-surface">
               <table className="w-full">
                 <tbody>
                   <LigneCompare titre="Points marqués" a={valM(0, (x) => x.score?.nous ?? null)} b={valM(1, (x) => x.score?.nous ?? null)} />

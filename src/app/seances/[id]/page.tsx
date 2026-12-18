@@ -38,6 +38,7 @@ import {
   type Partie,
 } from "@/lib/regles";
 import { aujourdhui, dateLongue } from "@/lib/dates";
+import { ArrowDown, ArrowUp, Bandage, Check, CheckCheck, Copy, Minus, Plus, Printer, X } from "lucide-react";
 
 type Onglet = "programme" | "presences" | "infos";
 
@@ -108,8 +109,8 @@ function Programme({ seance, onChange }: { seance: Seance; onChange: (blocs: Blo
       <p className="text-doux">
         Durée totale : <strong className="text-texte">{dureeTotale(blocs)} min</strong>
         {etat === "enregistrement" && " · enregistrement…"}
-        {etat === "ok" && " · ✅ enregistré"}
-        {etat === "erreur" && " · ⚠️ non enregistré, réessaie"}
+        {etat === "ok" && " · enregistré"}
+        {etat === "erreur" && <span className="font-semibold text-danger"> · non enregistré, réessaie</span>}
       </p>
 
       {ordre.map((partie) => (
@@ -135,18 +136,18 @@ function Programme({ seance, onChange }: { seance: Seance; onChange: (blocs: Blo
                         {b.objectif && <p className="text-sm text-doux">{b.objectif}</p>}
                       </div>
                       <div className="flex shrink-0 gap-1">
-                        <button aria-label="Monter" className="h-10 w-10 rounded-lg border border-bord" onClick={() => deplacer(i, -1)}>
-                          ↑
+                        <button aria-label="Monter" className="h-10 w-10 flex items-center justify-center rounded-md border border-bord" onClick={() => deplacer(i, -1)}>
+                          <ArrowUp aria-hidden size={18} />
                         </button>
-                        <button aria-label="Descendre" className="h-10 w-10 rounded-lg border border-bord" onClick={() => deplacer(i, 1)}>
-                          ↓
+                        <button aria-label="Descendre" className="h-10 w-10 flex items-center justify-center rounded-md border border-bord" onClick={() => deplacer(i, 1)}>
+                          <ArrowDown aria-hidden size={18} />
                         </button>
                         <button
                           aria-label="Retirer"
-                          className="h-10 w-10 rounded-lg border border-bord text-danger"
+                          className="flex h-10 w-10 items-center justify-center rounded-md border border-bord text-danger"
                           onClick={() => sauver(blocs.filter((_, j) => j !== i))}
                         >
-                          ✕
+                          <X aria-hidden size={18} />
                         </button>
                       </div>
                     </div>
@@ -198,7 +199,7 @@ function Programme({ seance, onChange }: { seance: Seance; onChange: (blocs: Blo
                 ))}
               </ul>
               <Bouton variante="secondaire" onClick={() => ajouter(partie, null)}>
-                + Pause / hydratation
+                <Plus aria-hidden /> Pause / hydratation
               </Bouton>
               <button className="min-h-12 w-full font-semibold text-doux" onClick={() => setAjoutPartie(null)}>
                 Fermer
@@ -206,7 +207,7 @@ function Programme({ seance, onChange }: { seance: Seance; onChange: (blocs: Blo
             </Carte>
           ) : (
             <Bouton variante="secondaire" onClick={() => setAjoutPartie(partie)}>
-              + Ajouter un exercice
+              <Plus aria-hidden /> Ajouter un exercice
             </Bouton>
           )}
         </section>
@@ -266,10 +267,10 @@ function Presences({ seance }: { seance: Seance }) {
       </p>
       {liste.some((p) => !p.saisi) && (
         <Bouton variante="secondaire" onClick={toutPresent}>
-          ✅ Tout le monde présent
+          <CheckCheck aria-hidden /> Tout le monde présent
         </Bouton>
       )}
-      <ul className="divide-y divide-bord overflow-hidden rounded-2xl border border-bord bg-surface">
+      <ul className="divide-y divide-bord overflow-hidden rounded-lg border border-bord bg-surface">
         {liste.map((p) => {
           const s = STATUTS_PRESENCE[p.statut];
           return (
@@ -278,7 +279,7 @@ function Presences({ seance }: { seance: Seance }) {
                 className="flex min-h-12 w-full items-center gap-3 text-left"
                 onClick={() => changer(p.joueur_id, { statut: p.saisi ? statutSuivant(p.statut) : "present" })}
               >
-                <span className="text-2xl">{p.saisi ? s.icone : "⬜"}</span>
+                <MarquePresence statut={p.saisi ? p.statut : null} />
                 <span className="flex-1 font-semibold">
                   {p.numero !== null && <span className="mr-2 text-doux">#{p.numero}</span>}
                   {p.prenom} {p.nom}
@@ -293,9 +294,10 @@ function Presences({ seance }: { seance: Seance }) {
                       key={n}
                       aria-pressed={p.ressenti === n}
                       onClick={() => changer(p.joueur_id, { ressenti: p.ressenti === n ? null : n })}
-                      className={`h-10 w-10 rounded-full border-2 text-lg ${p.ressenti === n ? "border-orange bg-orange/20" : "border-bord"}`}
+                      aria-label={`Ressenti ${n} sur 5`}
+                      className={`chiffres h-10 w-10 rounded-md border font-display text-lg font-bold ${p.ressenti === n ? "border-orange bg-orange text-[#131c31]" : "border-bord"}`}
                     >
-                      {["😫", "😕", "😐", "🙂", "😃"][n - 1]}
+                      {n}
                     </button>
                   ))}
                 </div>
@@ -327,7 +329,7 @@ function Infos({ seance, onMaj }: { seance: Seance; onMaj: (s: Seance) => void }
     try {
       await modifierSeance(s.id, s);
       onMaj(s);
-      setMessage("✅ Enregistré");
+      setMessage("Enregistré");
       setTimeout(() => setMessage(""), 2500);
     } catch (e) {
       setErreur(messageErreur(e));
@@ -381,7 +383,7 @@ function Infos({ seance, onMaj }: { seance: Seance; onMaj: (s: Seance) => void }
             }
           }}
         >
-          📄 Copier
+          <Copy aria-hidden /> Copier
         </Bouton>
       </Carte>
 
@@ -442,17 +444,17 @@ function DetailSeance({ id }: { id: string }) {
 
       <BoutonFicheSeance seance={seance} />
       <BoutonLien href={`/seances/${id}/fiche`} variante="secondaire">
-        🖨️ Fiche BPJEPS automatique (imprimer / PDF)
+        <Printer aria-hidden /> Fiche BPJEPS automatique (imprimer / PDF)
       </BoutonLien>
 
-      <div role="tablist" className="grid grid-cols-3 gap-1 rounded-2xl bg-bord/50 p-1">
+      <div role="tablist" className="grid grid-cols-3 gap-1 rounded-lg bg-bord/50 p-1">
         {onglets.map((o) => (
           <button
             key={o.cle}
             role="tab"
             aria-selected={onglet === o.cle}
             onClick={() => setOnglet(o.cle)}
-            className={`min-h-12 rounded-xl text-sm font-bold ${onglet === o.cle ? "bg-surface shadow" : "text-doux"}`}
+            className={`min-h-12 rounded-md text-sm font-bold ${onglet === o.cle ? "bg-surface shadow" : "text-doux"}`}
           >
             {o.label}
           </button>
@@ -481,5 +483,22 @@ export default function PageSeance() {
     <Protege>
       <DetailSeance id={id} />
     </Protege>
+  );
+}
+
+/** Case de présence : une couleur et une icône par statut (vide = pas encore noté). */
+function MarquePresence({ statut }: { statut: string | null }) {
+  const styles: Record<string, { classe: string; Icone: typeof Check }> = {
+    present: { classe: "bg-succes text-white", Icone: Check },
+    absent: { classe: "bg-danger text-white", Icone: X },
+    excuse: { classe: "bg-doux text-surface", Icone: Minus },
+    blesse: { classe: "bg-orange text-[#131c31]", Icone: Bandage },
+  };
+  const st = statut ? styles[statut] : null;
+  if (!st) return <span aria-hidden className="h-8 w-8 shrink-0 rounded-md border-2 border-bord" />;
+  return (
+    <span aria-hidden className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${st.classe}`}>
+      <st.Icone size={20} strokeWidth={2.5} />
+    </span>
   );
 }

@@ -11,13 +11,14 @@ import { BoutonConfirmer } from "@/components/BoutonConfirmer";
 import { Bouton, Carte, Chargement, MessageErreur, Pastille, TitrePage } from "@/components/ui";
 import { creerExercice, lireExercice, modifierExercice, supprimerExercice, type Exercice } from "@/lib/donnees-seances";
 import { EXERCICE_VIDE, messageErreur } from "@/lib/regles";
+import { Pencil, Star } from "lucide-react";
 
 /** Une rubrique de la fiche, cachée si vide. */
 function Rubrique({ titre, texte }: { titre: string; texte: string }) {
   if (!texte.trim()) return null;
   return (
     <div>
-      <h3 className="font-bold">{titre}</h3>
+      <h3 className="text-sm font-semibold tracking-wide text-doux uppercase">{titre}</h3>
       <p className="whitespace-pre-line text-texte">{texte}</p>
     </div>
   );
@@ -79,7 +80,7 @@ function FicheExercice({ id }: { id: string }) {
   return (
     <div className="space-y-4">
       <TitrePage retour="/bibliotheque">
-        {ex.favori && "⭐ "}
+        {ex.favori && <Star aria-label="Favori" size={22} className="mr-1.5 mb-1 inline fill-orange text-orange" />}
         {ex.titre}
       </TitrePage>
       <div className="flex flex-wrap gap-2">
@@ -88,18 +89,18 @@ function FicheExercice({ id }: { id: string }) {
         <Pastille>{ex.categories.length ? ex.categories.join(", ") : "Toutes catégories"}</Pastille>
         {ex.joueurs_min && <Pastille>{ex.joueurs_min} joueurs min.</Pastille>}
       </div>
-      <Carte className="space-y-3">
-        <Rubrique titre="🎯 Objectif" texte={ex.objectif} />
-        <Rubrique titre="🧰 Matériel" texte={ex.materiel} />
-        <Rubrique titre="📐 Organisation" texte={ex.organisation} />
-        <Rubrique titre="🗣️ Consignes" texte={ex.consignes} />
-        <Rubrique titre="✅ Critères de réussite" texte={ex.criteres_reussite} />
-        <Rubrique titre="⬇️ Pour simplifier" texte={ex.plus_facile} />
-        <Rubrique titre="⬆️ Pour compliquer" texte={ex.plus_dur} />
-        <Rubrique titre="🦺 Sécurité" texte={ex.securite} />
-        <Rubrique titre="♿ Adaptations" texte={ex.adaptations} />
+      <Carte className="space-y-4">
+        <Rubrique titre="Objectif" texte={ex.objectif} />
+        <Rubrique titre="Matériel" texte={ex.materiel} />
+        <Rubrique titre="Organisation" texte={ex.organisation} />
+        <Rubrique titre="Consignes" texte={ex.consignes} />
+        <Rubrique titre="Critères de réussite" texte={ex.criteres_reussite} />
+        <Rubrique titre="Pour simplifier" texte={ex.plus_facile} />
+        <Rubrique titre="Pour compliquer" texte={ex.plus_dur} />
+        <Rubrique titre="Sécurité" texte={ex.securite} />
+        <Rubrique titre="Adaptations" texte={ex.adaptations} />
       </Carte>
-      <Bouton onClick={() => setEdition(true)}>✏️ Modifier</Bouton>
+      <Bouton onClick={() => setEdition(true)}><Pencil aria-hidden /> Modifier</Bouton>
       <BoutonConfirmer
         confirmation="Supprimer cet exercice ?"
         onConfirmer={async () => {

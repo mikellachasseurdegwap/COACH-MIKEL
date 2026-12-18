@@ -4,12 +4,12 @@
 // =====================================================================
 
 export const DOMAINES = {
-  tir: "🎯 Tir",
-  dribble: "🏀 Dribble",
-  passe: "🤝 Passe",
-  defense: "🛡️ Défense",
-  physique: "💪 Physique",
-  comportement: "😊 Comportement",
+  tir: "Tir",
+  dribble: "Dribble",
+  passe: "Passe",
+  defense: "Défense",
+  physique: "Physique",
+  comportement: "Comportement",
 } as const;
 export type Domaine = keyof typeof DOMAINES;
 

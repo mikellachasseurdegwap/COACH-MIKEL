@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { CATEGORIES, THEMES, messageErreur, validerExercice, type SaisieExercice } from "@/lib/regles";
 import { Bouton, Champ, MessageErreur, Selecteur, ZoneTexte } from "./ui";
+import { Star } from "lucide-react";
 
 export function FormExercice({
   depart,
@@ -67,7 +68,7 @@ export function FormExercice({
               key={c}
               onClick={() => basculerCategorie(c)}
               aria-pressed={ex.categories.includes(c)}
-              className={`min-h-10 rounded-full border-2 px-3 text-sm font-semibold ${
+              className={`min-h-10 rounded-md border px-3 text-sm font-semibold ${
                 ex.categories.includes(c) ? "border-orange bg-orange/20" : "border-bord"
               }`}
             >
@@ -100,7 +101,7 @@ export function FormExercice({
       />
       <label className="flex min-h-12 items-center gap-3">
         <input type="checkbox" className="h-6 w-6 accent-[var(--orange)]" checked={ex.favori} onChange={(e) => maj("favori", e.target.checked)} />
-        <span className="font-semibold">⭐ Favori</span>
+        <span className="flex items-center gap-1.5 font-semibold"><Star aria-hidden size={18} /> Favori</span>
       </label>
       <MessageErreur>{erreur}</MessageErreur>
       <Bouton type="submit" disabled={envoi}>
