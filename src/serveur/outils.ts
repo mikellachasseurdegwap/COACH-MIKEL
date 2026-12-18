@@ -15,7 +15,14 @@ function variable(nom: string): string {
 }
 
 export const config = {
-  secret: () => variable("SESSION_SECRET"),
+  secret: () => {
+    const s = variable("SESSION_SECRET");
+    // Sécurité : un secret trop court ou non remplacé rendrait la connexion devinable.
+    if (s.length < 32 || s.includes("${{") || s.startsWith("remplace-moi")) {
+      throw new ErreurApi(500, "CONFIG_MANQUANTE", "SESSION_SECRET trop faible.");
+    }
+    return s;
+  },
   emailCoach: () => variable("COACH_EMAIL"),
 };
 
