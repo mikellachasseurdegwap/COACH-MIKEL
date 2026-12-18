@@ -35,9 +35,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <FournisseurSession>
           <header className="parquet border-b-4 border-orange pt-[env(safe-area-inset-top)]">
-            <div className="mx-auto flex max-w-xl items-center px-4 py-3">
+            <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-3">
               <Link href="/" className="rounded-full bg-nuit px-4 py-2 text-lg font-extrabold text-white">
                 🏀 Coach Mikel
+              </Link>
+              <Link
+                href="/compte"
+                aria-label="Mon compte et réglages"
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-nuit text-xl"
+              >
+                ⚙️
               </Link>
             </div>
           </header>

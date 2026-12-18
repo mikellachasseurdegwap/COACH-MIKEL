@@ -7,9 +7,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "./Session";
 
+// Mon compte est accessible par le bouton ⚙️ en haut à droite.
 const ONGLETS = [
-  { href: "/equipes", label: "Équipes", icone: "🏀" },
-  { href: "/compte", label: "Mon compte", icone: "👤" },
+  { href: "/equipes", label: "Équipes", icone: "👥", aussi: ["/joueurs"] },
+  { href: "/seances", label: "Séances", icone: "📋", aussi: [] },
+  { href: "/bibliotheque", label: "Exos", icone: "📚", aussi: [] },
+  { href: "/plays", label: "Plays", icone: "✏️", aussi: [] },
+  { href: "/matchs", label: "Matchs", icone: "🏀", aussi: [] },
 ];
 
 export function BarreNav() {
@@ -24,13 +28,13 @@ export function BarreNav() {
     >
       <ul className="mx-auto flex max-w-xl">
         {ONGLETS.map((o) => {
-          const actif = chemin.startsWith(o.href) || (o.href === "/equipes" && chemin.startsWith("/joueurs"));
+          const actif = [o.href, ...o.aussi].some((h) => chemin.startsWith(h));
           return (
             <li key={o.href} className="flex-1">
               <Link
                 href={o.href}
                 aria-current={actif ? "page" : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center text-sm font-semibold ${
+                className={`flex min-h-16 flex-col items-center justify-center text-xs font-semibold ${
                   actif ? "text-orange" : "text-doux"
                 }`}
               >
