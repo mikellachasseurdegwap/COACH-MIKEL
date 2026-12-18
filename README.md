@@ -62,7 +62,7 @@ psql "$DATABASE_URL" -f db/tests/essai_regles.sql   # règle des moins de 15 ans
 src/
   app/                 les pages (une par dossier)
     page.tsx           accueil
-    connexion/         connexion par code ou lien magique
+    connexion/         connexion par mot de passe
     equipes/           liste des équipes, puis [id] = une équipe et son effectif
     joueurs/[id]/      fiche d'un joueur
     compte/            profil, thème, mes données (RGPD)
