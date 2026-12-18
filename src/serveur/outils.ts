@@ -71,6 +71,8 @@ export function route<C>(
       }
       return await traitement(requete, contexte);
     } catch (e) {
+      // Signal interne de Next (ex. : « cette route est dynamique » pendant le build) : on le laisse passer.
+      if (e && typeof e === "object" && "digest" in e && String(e.digest).startsWith("NEXT_")) throw e;
       if (e instanceof ErreurApi) {
         if (e.statut >= 500) console.error(e.message);
         return Response.json({ erreur: e.code }, { status: e.statut });

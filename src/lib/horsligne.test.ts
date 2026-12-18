@@ -18,7 +18,8 @@ describe("peutAttendre", () => {
     expect(peutAttendre("POST", "/api/equipes")).toBe(false);
   });
   it("accepte les événements de match", () => {
-    expect(peutAttendre("POST", "/api/matchs/abc/evenements")).toBe(true);
+    expect(peutAttendre("POST", "/api/joueurs/abc/entretiens")).toBe(true);
+    expect(peutAttendre("POST", "/api/matchs/abc/actions")).toBe(false);
   });
   it("ne met jamais en attente la connexion ni l'effacement des données", () => {
     expect(peutAttendre("POST", "/api/connexion")).toBe(false);

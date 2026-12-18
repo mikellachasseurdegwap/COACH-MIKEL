@@ -20,7 +20,8 @@ const CLE = "coach-mikel-file-attente";
  * Oui pour les modifications (PUT, DELETE, PATCH) : l'appli n'a pas besoin de la réponse.
  * Pour les créations (POST), seulement celles listées ici (la page n'utilise pas la réponse).
  */
-const POST_EN_ATTENTE = [/^\/api\/matchs\/[^/]+\/evenements$/, /^\/api\/joueurs\/[^/]+\/entretiens$/];
+// Les actions de match ont leur propre file (page /matchs/[id]/direct).
+const POST_EN_ATTENTE = [/^\/api\/joueurs\/[^/]+\/entretiens$/];
 export function peutAttendre(methode: string, chemin: string): boolean {
   if (chemin.startsWith("/api/connexion") || chemin.startsWith("/api/session") || chemin.startsWith("/api/mes-donnees")) return false;
   if (methode === "PUT" || methode === "DELETE" || methode === "PATCH") return true;
