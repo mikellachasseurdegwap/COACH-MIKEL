@@ -5,17 +5,18 @@
 import type React from "react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 
 type Variante = "principal" | "secondaire" | "danger";
 
 const STYLES: Record<Variante, string> = {
-  principal: "bg-orange text-nuit hover:brightness-95",
-  secondaire: "bg-surface text-texte border-2 border-bord hover:border-orange",
+  principal: "bg-orange text-[#131c31] hover:brightness-95",
+  secondaire: "bg-surface text-texte border border-bord hover:border-texte/50",
   danger: "bg-danger text-white hover:brightness-110",
 };
 
 const BASE =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 text-base font-bold transition active:scale-[0.98] disabled:opacity-50";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md px-5 font-display text-[17px] font-semibold uppercase tracking-wide transition active:translate-y-px disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0";
 
 export function Bouton({
   variante = "principal",
@@ -50,9 +51,9 @@ export function Champ({
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; erreur?: string; aide?: string }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-semibold">{label}</span>
+      <span className="mb-1 block text-sm font-semibold text-doux">{label}</span>
       <input
-        className="min-h-12 w-full rounded-xl border-2 border-bord bg-surface px-4 text-base outline-none focus:border-orange"
+        className="min-h-12 w-full rounded-md border border-bord bg-surface px-3 text-base outline-none focus:border-orange focus:ring-2 focus:ring-orange/25"
         aria-invalid={Boolean(erreur)}
         {...props}
       />
@@ -70,9 +71,9 @@ export function Selecteur({
 }: SelectHTMLAttributes<HTMLSelectElement> & { label: string; erreur?: string }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-semibold">{label}</span>
+      <span className="mb-1 block text-sm font-semibold text-doux">{label}</span>
       <select
-        className="min-h-12 w-full rounded-xl border-2 border-bord bg-surface px-4 text-base outline-none focus:border-orange"
+        className="min-h-12 w-full rounded-md border border-bord bg-surface px-3 text-base outline-none focus:border-orange focus:ring-2 focus:ring-orange/25"
         {...props}
       >
         {children}
@@ -84,14 +85,14 @@ export function Selecteur({
 
 export function Carte({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-bord bg-surface p-4 shadow-sm ${className}`}>{children}</div>
+    <div className={`rounded-lg border border-bord bg-surface p-4 ${className}`}>{children}</div>
   );
 }
 
 export function MessageErreur({ children }: { children: ReactNode }) {
   if (!children) return null;
   return (
-    <p role="alert" className="rounded-xl bg-danger/10 p-3 font-semibold text-danger">
+    <p role="alert" className="rounded-md bg-danger/10 p-3 font-semibold text-danger">
       {children}
     </p>
   );
@@ -104,17 +105,17 @@ export function Chargement() {
 /** Titre de page avec un lien retour optionnel. */
 export function TitrePage({ children, retour }: { children: ReactNode; retour?: string }) {
   return (
-    <div className="mb-4 flex items-center gap-2">
+    <div className="mb-4 flex items-center gap-1">
       {retour && (
         <Link
           href={retour}
           aria-label="Retour"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-2xl hover:bg-bord/50"
+          className="-ml-3 flex h-12 w-12 shrink-0 items-center justify-center rounded-md text-doux hover:bg-bord/50 hover:text-texte"
         >
-          ←
+          <ChevronLeft aria-hidden size={28} strokeWidth={2.25} />
         </Link>
       )}
-      <h1 className="text-2xl font-extrabold">{children}</h1>
+      <h1 className="text-[28px] leading-tight font-bold">{children}</h1>
     </div>
   );
 }
@@ -128,10 +129,10 @@ export function ZoneTexte({
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; aide?: string }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-semibold">{label}</span>
+      <span className="mb-1 block text-sm font-semibold text-doux">{label}</span>
       <textarea
         rows={3}
-        className="w-full rounded-xl border-2 border-bord bg-surface px-4 py-3 text-base outline-none focus:border-orange"
+        className="w-full rounded-md border border-bord bg-surface px-3 py-3 text-base outline-none focus:border-orange focus:ring-2 focus:ring-orange/25"
         {...props}
       />
       {aide && <span className="mt-1 block text-sm text-doux">{aide}</span>}
@@ -143,11 +144,18 @@ export function ZoneTexte({
 export function Pastille({ children, active = false }: { children: ReactNode; active?: boolean }) {
   return (
     <span
-      className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${
-        active ? "bg-orange text-nuit" : "bg-bord/60 text-texte"
+      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[13px] font-semibold [&_svg]:size-3.5 ${
+        active ? "bg-orange text-[#131c31]" : "bg-fond text-texte ring-1 ring-bord ring-inset"
       }`}
     >
       {children}
     </span>
   );
 }
+
+/**
+ * Listes façon tableau : un seul cadre, une ligne par élément, séparées par un trait.
+ * <ul className={LISTE}> … <li><Link className={LIGNE}> …
+ */
+export const LISTE = "divide-y divide-bord overflow-hidden rounded-lg border border-bord bg-surface";
+export const LIGNE = "flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-orange/5";

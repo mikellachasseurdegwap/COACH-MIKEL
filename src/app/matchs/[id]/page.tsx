@@ -34,13 +34,14 @@ import {
   type ZoneTir,
 } from "@/lib/regles-matchs";
 import { adresseParZone, calculerMatch, issue, pourcentage, scoreFinal, statsAvancees } from "@/lib/stats-matchs";
+import { Check, ClipboardList, Flag, Pencil, Play, Star } from "lucide-react";
 
 /** Une case de stat avancée avec une explication simple. */
 function Indicateur({ titre, valeur, aide, unite = "" }: { titre: string; valeur: number | null; aide: string; unite?: string }) {
   return (
-    <div className="rounded-xl border border-bord p-3">
+    <div className="rounded-md border border-bord p-3">
       <p className="text-sm text-doux">{titre}</p>
-      <p className="text-2xl font-extrabold tabular-nums">{valeur === null ? "–" : `${valeur}${unite}`}</p>
+      <p className="text-2xl font-bold tabular-nums">{valeur === null ? "–" : `${valeur}${unite}`}</p>
       <p className="text-xs text-doux">{aide}</p>
     </div>
   );
@@ -96,7 +97,7 @@ function FicheMatch({ id }: { id: string }) {
   const avecStats = actions.length > 0;
 
   /** Enregistre les infos du match (avec un changement). */
-  async function sauver(changement: Partial<SaisieMatch>, message = "Enregistré ✅") {
+  async function sauver(changement: Partial<SaisieMatch>, message = "Enregistré") {
     setErreur("");
     try {
       const saisie = { ...saisieDe(match), ...changement };
@@ -140,15 +141,15 @@ function FicheMatch({ id }: { id: string }) {
         {match.competition ? ` · ${match.competition}` : ""}
       </p>
       <MessageErreur>{erreur}</MessageErreur>
-      {enregistre && <p className="rounded-xl bg-green-600/10 p-3 font-semibold text-green-700">{enregistre}</p>}
+      {enregistre && <p className="rounded-md bg-succes/10 p-3 font-semibold text-succes">{enregistre}</p>}
 
       {/* ---- Score ---- */}
       <Carte className="text-center">
         <p className="text-sm font-semibold text-doux">
           {STATUTS_MATCH[match.statut]}
-          {resultat === "victoire" ? " · Victoire 🎉" : resultat === "defaite" ? " · Défaite" : resultat === "nul" ? " · Match nul" : ""}
+          {resultat === "victoire" ? " · Victoire" : resultat === "defaite" ? " · Défaite" : resultat === "nul" ? " · Match nul" : ""}
         </p>
-        <p className="text-5xl font-extrabold tabular-nums">{score ? `${score.nous} - ${score.eux}` : "– - –"}</p>
+        <p className="font-display text-6xl leading-tight font-bold tabular-nums">{score ? `${score.nous} - ${score.eux}` : "– - –"}</p>
         <p className="text-sm text-doux">Nous - {match.adversaire}</p>
         {calcul.parPeriode.length > 0 && (
           <div className="mt-3 overflow-x-auto">
@@ -181,7 +182,15 @@ function FicheMatch({ id }: { id: string }) {
       </Carte>
 
       <BoutonLien href={`/matchs/${id}/direct`}>
-        {match.statut === "termine" ? "✏️ Corriger les stats" : avecStats ? "▶️ Reprendre les stats en direct" : "▶️ Prendre les stats en direct"}
+        {match.statut === "termine" ? (
+          <>
+            <Pencil aria-hidden /> Corriger les stats
+          </>
+        ) : (
+          <>
+            <Play aria-hidden /> {avecStats ? "Reprendre les stats en direct" : "Prendre les stats en direct"}
+          </>
+        )}
       </BoutonLien>
 
       {/* ---- Feuille de match ---- */}
@@ -189,7 +198,7 @@ function FicheMatch({ id }: { id: string }) {
         <Carte className="space-y-3">
           <h2 className="text-lg font-bold">Feuille de match</h2>
           <p className="text-sm text-doux">
-            Coche les joueurs convoqués. ⭐ = dans le cinq de départ ({nbCinq}/5).
+            Coche les joueurs convoqués. L’étoile = dans le cinq de départ ({nbCinq}/5).
           </p>
           {joueurs.length === 0 && <p className="text-doux">Aucun joueur dans l&apos;équipe.</p>}
           <ul className="divide-y divide-bord">
@@ -200,10 +209,10 @@ function FicheMatch({ id }: { id: string }) {
                   <button
                     onClick={() => basculerConvoque(j.id)}
                     aria-pressed={Boolean(l)}
-                    className="flex min-h-12 flex-1 items-center gap-3 rounded-xl px-2 text-left"
+                    className="flex min-h-12 flex-1 items-center gap-3 rounded-md px-2 text-left"
                   >
                     <span className={`flex h-7 w-7 items-center justify-center rounded-md border-2 ${l ? "border-orange bg-orange text-nuit" : "border-bord"}`}>
-                      {l ? "✓" : ""}
+                      {l ? <Check aria-hidden size={18} strokeWidth={3} /> : null}
                     </span>
                     <span className="font-semibold">{nomJoueur(j)}</span>
                   </button>
@@ -212,9 +221,9 @@ function FicheMatch({ id }: { id: string }) {
                       onClick={() => basculerCinq(j.id)}
                       aria-pressed={l.cinq_depart}
                       aria-label="Cinq de départ"
-                      className={`h-12 w-12 rounded-full text-2xl ${l.cinq_depart ? "" : "opacity-25 grayscale"}`}
+                      className={`flex h-12 w-12 items-center justify-center rounded-md ${l.cinq_depart ? "text-orange" : "text-doux/40"}`}
                     >
-                      ⭐
+                      <Star aria-hidden size={24} className={l.cinq_depart ? "fill-orange" : ""} />
                     </button>
                   )}
                 </li>
@@ -230,7 +239,7 @@ function FicheMatch({ id }: { id: string }) {
                 await enregistrerFeuille(id, feuille);
                 setD({ ...d, feuille });
                 setFeuilleOuverte(false);
-                setEnregistre("Feuille de match enregistrée ✅");
+                setEnregistre("Feuille de match enregistrée");
                 setTimeout(() => setEnregistre(""), 2500);
               } catch (e) {
                 setFeuilleMsg(messageErreurMatch(e));
@@ -242,7 +251,7 @@ function FicheMatch({ id }: { id: string }) {
         </Carte>
       ) : (
         <Bouton variante="secondaire" onClick={() => setFeuilleOuverte(true)}>
-          📝 Feuille de match ({d.feuille.length} convoqués)
+          <ClipboardList aria-hidden /> Feuille de match ({d.feuille.length} convoqués)
         </Bouton>
       )}
 
@@ -283,7 +292,7 @@ function FicheMatch({ id }: { id: string }) {
             <Terrain tirs={tirs} />
             <div className="grid grid-cols-3 gap-2 text-center">
               {(Object.keys(ZONES_TIR) as ZoneTir[]).map((z) => (
-                <div key={z} className="rounded-xl border border-bord p-2">
+                <div key={z} className="rounded-md border border-bord p-2">
                   <p className="text-xs text-doux">{ZONES_TIR[z]}</p>
                   <p className="font-bold tabular-nums">
                     {zones[z].reussis}/{zones[z].tentes}
@@ -292,7 +301,7 @@ function FicheMatch({ id }: { id: string }) {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-doux">● vert = réussi, ✕ rouge = raté. Seuls les tirs placés sur le terrain apparaissent.</p>
+            <p className="text-xs text-doux">Rond vert = réussi, croix rouge = raté. Seuls les tirs placés sur le terrain apparaissent.</p>
           </section>
         </>
       )}
@@ -326,14 +335,14 @@ function FicheMatch({ id }: { id: string }) {
           rows={4}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Ce qui a marché, ce qu'il faut travailler…"
-          className="w-full rounded-xl border-2 border-bord bg-surface p-3 text-base outline-none focus:border-orange"
+          className="w-full rounded-md border border-bord bg-surface p-3 text-base outline-none focus:border-orange"
         />
         <Bouton variante="secondaire" onClick={() => sauver({ notes })}>
           Enregistrer les notes
         </Bouton>
         {match.statut !== "termine" ? (
-          <Bouton variante="secondaire" onClick={() => sauver({ statut: "termine" }, "Match terminé ✅")}>
-            🏁 Marquer le match comme terminé
+          <Bouton variante="secondaire" onClick={() => sauver({ statut: "termine" }, "Match terminé")}>
+            <Flag aria-hidden /> Marquer le match comme terminé
           </Bouton>
         ) : (
           <Bouton variante="secondaire" onClick={() => sauver({ statut: avecStats ? "en_cours" : "a_venir" }, "Match rouvert")}>
@@ -371,7 +380,7 @@ function FicheMatch({ id }: { id: string }) {
         </Carte>
       ) : (
         <Bouton variante="secondaire" onClick={() => setReglages(true)}>
-          ⚙️ Modifier le match
+          <Pencil aria-hidden /> Modifier le match
         </Bouton>
       )}
     </div>

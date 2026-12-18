@@ -139,7 +139,7 @@ export function FormJoueur({
 
       {mineur && (
         <label
-          className={`flex min-h-12 items-start gap-3 rounded-xl border-2 p-3 ${
+          className={`flex min-h-12 items-start gap-3 rounded-md border p-3 ${
             erreurs.accord_parents ? "border-danger" : "border-bord"
           }`}
         >

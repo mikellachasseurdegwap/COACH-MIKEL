@@ -4,6 +4,7 @@
 // Le choix est gardé sur l'appareil (localStorage).
 // =====================================================================
 import { useEffect, useState } from "react";
+import { Moon, Smartphone, Sun, type LucideIcon } from "lucide-react";
 
 export type ChoixTheme = "clair" | "sombre" | "auto";
 const CLE = "coach-mikel-theme";
@@ -35,10 +36,10 @@ export function ChoixDuTheme() {
     appliquer(c);
   }
 
-  const options: { valeur: ChoixTheme; label: string }[] = [
-    { valeur: "clair", label: "☀️ Clair" },
-    { valeur: "sombre", label: "🌙 Sombre" },
-    { valeur: "auto", label: "📱 Auto" },
+  const options: { valeur: ChoixTheme; label: string; Icone: LucideIcon }[] = [
+    { valeur: "clair", label: "Clair", Icone: Sun },
+    { valeur: "sombre", label: "Sombre", Icone: Moon },
+    { valeur: "auto", label: "Auto", Icone: Smartphone },
   ];
 
   return (
@@ -49,10 +50,11 @@ export function ChoixDuTheme() {
           role="radio"
           aria-checked={choix === o.valeur}
           onClick={() => changer(o.valeur)}
-          className={`min-h-12 rounded-xl border-2 font-semibold ${
-            choix === o.valeur ? "border-orange bg-orange/15" : "border-bord bg-surface"
+          className={`flex min-h-12 items-center justify-center gap-1.5 rounded-md border px-2 text-sm leading-tight font-semibold ${
+            choix === o.valeur ? "border-orange bg-orange/10 ring-1 ring-orange" : "border-bord bg-surface"
           }`}
         >
+          <o.Icone aria-hidden size={18} className="shrink-0" />
           {o.label}
         </button>
       ))}

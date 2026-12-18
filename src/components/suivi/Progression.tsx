@@ -8,6 +8,7 @@ import { Bouton, Carte, Champ, MessageErreur, Selecteur } from "@/components/ui"
 import { ajouterObjectif, marquerObjectif, noter, supprimerObjectif, type Suivi } from "@/lib/donnees-suivi";
 import { DOMAINES, derniersMois, moisCourt, moisDe, pointsCourbe, tendance, type Domaine } from "@/lib/regles-suivi";
 import { messageErreur } from "@/lib/regles";
+import { Plus, X } from "lucide-react";
 
 const LARGEUR = 300;
 const HAUTEUR = 70;
@@ -68,7 +69,7 @@ export function Progression({ joueurId, suivi, onMaj }: { joueurId: string; suiv
                   <button
                     key={n}
                     aria-pressed={notes[moisActuel] === n}
-                    className={`h-11 flex-1 rounded-lg border-2 font-bold ${notes[moisActuel] === n ? "border-orange bg-orange/25" : "border-bord"}`}
+                    className={`chiffres h-11 flex-1 rounded-md border font-display text-lg font-bold ${notes[moisActuel] === n ? "border-orange bg-orange text-[#131c31]" : "border-bord"}`}
                     onClick={() =>
                       essayer(async () => {
                         await noter(joueurId, { domaine: d, mois: moisActuel, note: n });
@@ -126,7 +127,7 @@ export function Progression({ joueurId, suivi, onMaj }: { joueurId: string; suiv
                     })
                   }
                 >
-                  ✕
+                  <X aria-hidden size={18} />
                 </button>
               </Carte>
             </li>
@@ -151,7 +152,7 @@ export function Progression({ joueurId, suivi, onMaj }: { joueurId: string; suiv
               })
             }
           >
-            + Ajouter l&apos;objectif
+            <Plus aria-hidden /> Ajouter l&apos;objectif
           </Bouton>
         </Carte>
       </section>

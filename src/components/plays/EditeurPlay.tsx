@@ -9,7 +9,7 @@
 // Pour tracer une flèche : appuie sur un joueur et glisse jusqu'à l'arrivée.
 // Ou bien : touche le joueur, puis touche l'endroit d'arrivée.
 // =====================================================================
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BoutonConfirmer } from "@/components/BoutonConfirmer";
 import { Bouton, Carte, Champ, MessageErreur, Selecteur } from "@/components/ui";
@@ -49,17 +49,31 @@ import {
   type TypePion,
 } from "@/lib/regles-plays";
 import type { OptionsDessin } from "@/lib/dessin-plays";
+import { ChevronLeft, ChevronRight, Circle, Copy, Eraser, FileText, Film, Hand, Image as ImageIcon, Pencil, Play as IconePlay, Shield, Square, Star, Trash2, Triangle, Undo2, Video } from "lucide-react";
+import { IconeBallon } from "@/components/Icones";
 
 type Outil = "bouger" | TypeAction | "ballon" | "gomme";
 
-const OUTILS: { id: Outil; label: string; icone: string; aide: string }[] = [
-  { id: "bouger", label: "Bouger", icone: "✋", aide: "Glisse un joueur pour le placer (à l'étape 1)." },
-  { id: "coupe", label: "Coupe", icone: "➜", aide: "Glisse d'un joueur vers l'endroit où il court." },
-  { id: "dribble", label: "Dribble", icone: "〰", aide: "Glisse du porteur vers l'endroit où il dribble." },
-  { id: "passe", label: "Passe", icone: "⇢", aide: "Glisse du porteur du ballon vers un coéquipier." },
-  { id: "ecran", label: "Écran", icone: "⊥", aide: "Glisse d'un joueur vers l'endroit où il pose l'écran." },
-  { id: "ballon", label: "Ballon", icone: "🏀", aide: "Touche le joueur qui a le ballon au départ (étape 1)." },
-  { id: "gomme", label: "Gomme", icone: "🧽", aide: "Touche une flèche ou un pion pour l'effacer." },
+/** Petits dessins des traits, comme sur un schéma de basket (même tracé que sur le terrain). */
+function Trait({ type }: { type: "coupe" | "dribble" | "passe" | "ecran" }) {
+  return (
+    <svg aria-hidden viewBox="0 0 32 16" className="h-4 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {type === "coupe" && <path d="M3 8h22M20 3l6 5-6 5" />}
+      {type === "dribble" && <path d="M3 8c2-4 4-4 5 0s3 4 5 0 3-4 5 0 3 2 4 1M20 3l6 5-6 5" />}
+      {type === "passe" && <path d="M3 8h22M20 3l6 5-6 5" strokeDasharray="3 3" />}
+      {type === "ecran" && <path d="M3 8h22M26 2v12" />}
+    </svg>
+  );
+}
+
+const OUTILS: { id: Outil; label: string; icone: ReactNode; aide: string }[] = [
+  { id: "bouger", label: "Bouger", icone: <Hand size={20} />, aide: "Glisse un joueur pour le placer (à l'étape 1)." },
+  { id: "coupe", label: "Coupe", icone: <Trait type="coupe" />, aide: "Glisse d'un joueur vers l'endroit où il court." },
+  { id: "dribble", label: "Dribble", icone: <Trait type="dribble" />, aide: "Glisse du porteur vers l'endroit où il dribble." },
+  { id: "passe", label: "Passe", icone: <Trait type="passe" />, aide: "Glisse du porteur du ballon vers un coéquipier." },
+  { id: "ecran", label: "Écran", icone: <Trait type="ecran" />, aide: "Glisse d'un joueur vers l'endroit où il pose l'écran." },
+  { id: "ballon", label: "Ballon", icone: <IconeBallon size={20} />, aide: "Touche le joueur qui a le ballon au départ (étape 1)." },
+  { id: "gomme", label: "Gomme", icone: <Eraser size={20} />, aide: "Touche une flèche ou un pion pour l'effacer." },
 ];
 
 type Meta = Omit<Play, "id" | "contenu" | "cree_le" | "modifie_le">;
@@ -393,7 +407,7 @@ export function EditeurPlay({ play }: { play: Play }) {
   const description = `Terrain ${terrain === "demi" ? "demi" : "complet"}, étape ${etape + 1} sur ${nbEtapes}, ${contenu.pions.length} pions, ${etapeCourante.actions.length} actions : ${etapeCourante.actions.map((a) => NOMS_ACTIONS[a.type]).join(", ") || "aucune"}.`;
 
   const texteEnregistrement = {
-    ok: "Enregistré ✓",
+    ok: "Enregistré",
     attente: "Modifications…",
     envoi: "Enregistrement…",
     erreur: "Pas enregistré",
@@ -406,11 +420,11 @@ export function EditeurPlay({ play }: { play: Play }) {
         <button
           type="button"
           onClick={() => setInfosOuvertes((v) => !v)}
-          className="min-h-12 flex-1 truncate rounded-xl text-left text-2xl font-extrabold"
+          className="min-h-12 flex-1 truncate rounded-md text-left text-2xl font-bold"
           aria-expanded={infosOuvertes}
         >
-          {meta.favori ? "⭐ " : ""}
-          {meta.titre || "Sans nom"} <span className="text-base text-doux">✏️</span>
+          {meta.favori && <Star aria-label="Favori" size={20} className="mr-1.5 mb-1 inline fill-orange text-orange" />}
+          {meta.titre || "Sans nom"} <Pencil aria-hidden size={16} className="ml-1 inline text-doux" />
         </button>
         <span
           className={`shrink-0 text-sm font-semibold ${enregistrement === "erreur" ? "text-danger" : "text-doux"}`}
@@ -475,7 +489,7 @@ export function EditeurPlay({ play }: { play: Play }) {
               rows={3}
               onChange={(e) => changerMeta({ notes: e.target.value })}
               placeholder="Quand l'utiliser, les points clés…"
-              className="w-full rounded-xl border-2 border-bord bg-surface p-3 text-base outline-none focus:border-orange"
+              className="w-full rounded-md border border-bord bg-surface p-3 text-base outline-none focus:border-orange"
             />
           </label>
           <label className="flex min-h-12 items-center gap-3 font-semibold">
@@ -499,9 +513,9 @@ export function EditeurPlay({ play }: { play: Play }) {
           aria-label="Étape précédente"
           disabled={etape === 0 || !!lecture}
           onClick={() => (setEtape(etape - 1), setSelection(null))}
-          className="h-12 w-12 shrink-0 rounded-full border-2 border-bord bg-surface text-xl font-bold disabled:opacity-40"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-bord bg-surface disabled:opacity-40"
         >
-          ◀
+          <ChevronLeft aria-hidden size={24} />
         </button>
         <div className="flex flex-1 gap-1 overflow-x-auto py-1" role="tablist" aria-label="Étapes">
           {contenu.etapes.map((e, i) => {
@@ -514,8 +528,8 @@ export function EditeurPlay({ play }: { play: Play }) {
                 aria-selected={active}
                 disabled={!!lecture}
                 onClick={() => (setEtape(i), setSelection(null))}
-                className={`h-12 min-w-12 shrink-0 rounded-xl px-3 font-bold ${
-                  active ? "bg-nuit text-white" : "border-2 border-bord bg-surface"
+                className={`h-12 min-w-12 shrink-0 rounded-md px-3 font-bold ${
+                  active ? "bg-nuit text-white" : "border border-bord bg-surface"
                 }`}
               >
                 {i + 1}
@@ -529,9 +543,9 @@ export function EditeurPlay({ play }: { play: Play }) {
           aria-label="Étape suivante"
           disabled={etape >= nbEtapes - 1 || !!lecture}
           onClick={() => (setEtape(etape + 1), setSelection(null))}
-          className="h-12 w-12 shrink-0 rounded-full border-2 border-bord bg-surface text-xl font-bold disabled:opacity-40"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-bord bg-surface disabled:opacity-40"
         >
-          ▶
+          <ChevronRight aria-hidden size={24} />
         </button>
       </div>
 
@@ -542,25 +556,25 @@ export function EditeurPlay({ play }: { play: Play }) {
       <div className="grid grid-cols-[1fr_auto] gap-2">
         {lecture ? (
           <Bouton type="button" onClick={arreter}>
-            ⏹ Arrêter
+            <Square aria-hidden /> Arrêter
           </Bouton>
         ) : (
           <Bouton type="button" onClick={() => animer(null)}>
-            ▶ Animer tout le play
+            <IconePlay aria-hidden /> Animer tout le play
           </Bouton>
         )}
         <button
           type="button"
           onClick={() => setVitesse((v) => (v === 1 ? 0.5 : 1))}
-          className="min-h-12 rounded-2xl border-2 border-bord bg-surface px-4 font-bold"
+          className="min-h-12 rounded-lg border border-bord bg-surface px-4 font-bold"
           aria-label={vitesse === 1 ? "Vitesse normale. Passer au ralenti." : "Ralenti. Passer à la vitesse normale."}
         >
-          {vitesse === 1 ? "🐇 Normal" : "🐢 Lent"}
+          {vitesse === 1 ? "Vitesse normale" : "Ralenti"}
         </button>
       </div>
 
       {message && (
-        <p role="status" className="rounded-xl bg-orange/15 p-3 font-semibold">
+        <p role="status" className="rounded-md bg-orange/15 p-3 font-semibold">
           {message}
         </p>
       )}
@@ -574,11 +588,11 @@ export function EditeurPlay({ play }: { play: Play }) {
               type="button"
               aria-pressed={outil === o.id}
               onClick={() => (setOutil(o.id), setSelection(null), setMessage(""))}
-              className={`flex min-h-14 flex-col items-center justify-center rounded-xl text-sm font-bold ${
-                outil === o.id ? "bg-orange text-nuit" : "border-2 border-bord bg-surface"
+              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-md text-sm font-semibold ${
+                outil === o.id ? "bg-orange text-[#131c31]" : "border border-bord bg-surface"
               }`}
             >
-              <span aria-hidden className="text-xl leading-none">
+              <span aria-hidden className="flex h-6 items-center">
                 {o.icone}
               </span>
               {o.label}
@@ -588,10 +602,10 @@ export function EditeurPlay({ play }: { play: Play }) {
             type="button"
             onClick={annuler}
             disabled={historique.length === 0}
-            className="flex min-h-14 flex-col items-center justify-center rounded-xl border-2 border-bord bg-surface text-sm font-bold disabled:opacity-40"
+            className="flex min-h-14 flex-col items-center justify-center rounded-md border border-bord bg-surface text-sm font-bold disabled:opacity-40"
           >
-            <span aria-hidden className="text-xl leading-none">
-              ↶
+            <span aria-hidden className="flex h-6 items-center">
+              <Undo2 size={20} />
             </span>
             Annuler
           </button>
@@ -612,7 +626,7 @@ export function EditeurPlay({ play }: { play: Play }) {
             remplacer({ ...c, etapes: c.etapes.map((x, i) => (i === etape ? { ...x, note } : x)) });
           }}
           placeholder="Ex. : 1 passe à 2 puis coupe au panier."
-          className="w-full rounded-xl border-2 border-bord bg-surface p-3 text-base outline-none focus:border-orange"
+          className="w-full rounded-md border border-bord bg-surface p-3 text-base outline-none focus:border-orange"
         />
       </label>
 
@@ -640,10 +654,10 @@ export function EditeurPlay({ play }: { play: Play }) {
           Retirer l&apos;étape {etape + 1}
         </Bouton>
         <Bouton type="button" variante="secondaire" onClick={() => animer(etape)} disabled={!!lecture}>
-          ▶ Voir l&apos;étape {etape + 1}
+          <IconePlay aria-hidden /> Voir l&apos;étape {etape + 1}
         </Bouton>
         <Bouton type="button" variante="secondaire" onClick={() => setOutil("bouger")}>
-          ✋ Placer les joueurs
+          <Hand aria-hidden /> Placer les joueurs
         </Bouton>
       </div>
 
@@ -652,13 +666,13 @@ export function EditeurPlay({ play }: { play: Play }) {
         <h2 className="mb-2 font-bold">Ajouter</h2>
         <div className="grid grid-cols-2 gap-2">
           <Bouton type="button" variante="secondaire" onClick={() => ajouter("attaque")}>
-            🟠 Attaquant
+            <Circle aria-hidden className="fill-orange text-orange" /> Attaquant
           </Bouton>
           <Bouton type="button" variante="secondaire" onClick={() => ajouter("defense")}>
-            🔵 Défenseur
+            <Circle aria-hidden className="fill-[#14213d] text-[#14213d]" /> Défenseur
           </Bouton>
           <Bouton type="button" variante="secondaire" onClick={() => ajouter("plot")}>
-            🔺 Plot
+            <Triangle aria-hidden className="fill-[#ffb703] text-[#ffb703]" /> Plot
           </Bouton>
           <Bouton
             type="button"
@@ -669,7 +683,7 @@ export function EditeurPlay({ play }: { play: Play }) {
               setMessage("Défense placée devant chaque attaquant. Tu peux la bouger à l'étape 1.");
             }}
           >
-            🛡️ Toute la défense
+            <Shield aria-hidden /> Toute la défense
           </Bouton>
         </div>
       </Carte>
@@ -687,24 +701,24 @@ export function EditeurPlay({ play }: { play: Play }) {
         ) : (
           <div className="grid grid-cols-2 gap-2">
             <Bouton type="button" variante="secondaire" onClick={() => lancerExport("Fiche PDF", () => exporterPdf(donneesExport))}>
-              📄 Fiche PDF
+              <FileText aria-hidden /> Fiche PDF
             </Bouton>
             <Bouton type="button" variante="secondaire" onClick={() => lancerExport("GIF", (maj) => exporterGif(donneesExport, maj))}>
-              🎞️ GIF animé
+              <Film aria-hidden /> GIF animé
             </Bouton>
             <Bouton
               type="button"
               variante="secondaire"
               onClick={() => lancerExport("Vidéo", (maj) => exporterVideo(donneesExport, maj))}
             >
-              🎬 Vidéo {formatVideo()?.extension === "webm" ? "(WebM)" : "(MP4)"}
+              <Video aria-hidden /> Vidéo {formatVideo()?.extension === "webm" ? "(WebM)" : "(MP4)"}
             </Bouton>
             <Bouton
               type="button"
               variante="secondaire"
               onClick={() => lancerExport("Image", () => exporterImage(donneesExport, etape))}
             >
-              🖼️ Image étape {etape + 1}
+              <ImageIcon aria-hidden /> Image étape {etape + 1}
             </Bouton>
           </div>
         )}
@@ -725,7 +739,7 @@ export function EditeurPlay({ play }: { play: Play }) {
             }
           }}
         >
-          📑 Dupliquer
+          <Copy aria-hidden /> Dupliquer
         </Bouton>
         <BoutonConfirmer
           onConfirmer={async () => {
@@ -734,7 +748,7 @@ export function EditeurPlay({ play }: { play: Play }) {
             router.push("/plays");
           }}
         >
-          🗑️ Supprimer
+          <Trash2 aria-hidden /> Supprimer
         </BoutonConfirmer>
       </div>
     </div>

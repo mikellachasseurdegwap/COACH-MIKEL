@@ -1,15 +1,31 @@
 // =====================================================================
-// Mise en page commune à toutes les pages : bandeau parquet en haut,
+// Mise en page commune à toutes les pages : bandeau bleu nuit en haut,
 // contenu au centre, barre de navigation en bas.
 // =====================================================================
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Barlow, Barlow_Condensed } from "next/font/google";
+import { Settings } from "lucide-react";
 import "./globals.css";
 import { FournisseurSession } from "@/components/Session";
 import { BarreNav } from "@/components/BarreNav";
 import { EtatReseau } from "@/components/EtatReseau";
 import { scriptTheme } from "@/components/Theme";
+
+// Polices téléchargées au moment du build et servies par l'appli (marche hors ligne).
+const policeTexte = Barlow({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--police-texte",
+  display: "swap",
+});
+const policeTitre = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--police-titre",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Coach Mikel",
@@ -23,32 +39,35 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e9c49a" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1628" },
+    { media: "(prefers-color-scheme: light)", color: "#131c31" },
+    { media: "(prefers-color-scheme: dark)", color: "#1f2c47" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning : la classe "dark" est posée par le script avant React.
-    <html lang="fr" suppressHydrationWarning className="h-full antialiased">
+    <html lang="fr" suppressHydrationWarning className={`h-full antialiased ${policeTexte.variable} ${policeTitre.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: scriptTheme }} />
       </head>
       <body className="flex min-h-full flex-col">
         <FournisseurSession>
           <EtatReseau />
-          <header className="parquet border-b-4 print:hidden border-orange pt-[env(safe-area-inset-top)]">
-            <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-3">
-              <Link href="/" className="rounded-full bg-nuit px-4 py-2 text-lg font-extrabold text-white">
-                🏀 Coach Mikel
+          <header className="border-b-[3px] border-orange bg-nuit pt-[env(safe-area-inset-top)] text-white print:hidden">
+            <div className="mx-auto flex max-w-xl items-center justify-between py-1 pr-1 pl-4">
+              <Link href="/" className="flex min-h-12 items-center gap-2.5">
+                <Logo />
+                <span className="font-display text-[22px] leading-none font-bold tracking-wide uppercase">
+                  Coach Mikel
+                </span>
               </Link>
               <Link
                 href="/compte"
                 aria-label="Mon compte et réglages"
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-nuit text-xl"
+                className="flex h-12 w-12 items-center justify-center rounded-md text-white/80 hover:bg-white/10 hover:text-white"
               >
-                ⚙️
+                <Settings aria-hidden size={22} strokeWidth={2} />
               </Link>
             </div>
           </header>
@@ -62,5 +81,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </FournisseurSession>
       </body>
     </html>
+  );
+}
+
+/** Le ballon de l'icône de l'appli, en petit (mêmes tracés que icon.svg). */
+function Logo() {
+  return (
+    <svg aria-hidden viewBox="-160 -160 320 320" className="h-7 w-7">
+      <circle r="150" fill="#f26b1d" />
+      <g fill="none" stroke="#131c31" strokeWidth="16" strokeLinecap="round">
+        <line x1="-150" y1="0" x2="150" y2="0" />
+        <line x1="0" y1="-150" x2="0" y2="150" />
+        <path d="M-106 -106 C -40 -40, -40 40, -106 106" />
+        <path d="M106 -106 C 40 -40, 40 40, 106 106" />
+      </g>
+    </svg>
   );
 }

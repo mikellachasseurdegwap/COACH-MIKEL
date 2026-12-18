@@ -18,6 +18,7 @@ import {
   type Profil,
 } from "@/lib/donnees";
 import { messageErreur } from "@/lib/regles";
+import { Download } from "lucide-react";
 
 function MonCompte() {
   const router = useRouter();
@@ -43,7 +44,7 @@ function MonCompte() {
     setErreur("");
     try {
       await enregistrerProfil(profil!);
-      setMessage("✅ Profil enregistré");
+      setMessage("Profil enregistré");
       setTimeout(() => setMessage(""), 2500);
     } catch (err) {
       setErreur(messageErreur(err));
@@ -101,7 +102,7 @@ function MonCompte() {
         <h2 className="text-xl font-bold">Mes données</h2>
         <p className="text-doux">Tes données sont à toi. Pas de pub, pas de revente.</p>
         <Bouton variante="secondaire" onClick={telecharger}>
-          ⬇️ Télécharger toutes mes données
+          <Download aria-hidden /> Télécharger toutes mes données
         </Bouton>
         <Bouton
           variante="secondaire"

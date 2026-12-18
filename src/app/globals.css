@@ -1,6 +1,6 @@
 /* =====================================================================
-   Coach Mikel — thème "parquet"
-   Couleurs : bois clair, orange ballon, bleu nuit. Thème clair et sombre.
+   Coach Mikel — thème "feuille de match"
+   Couleurs : bleu nuit, orange ballon, gris froid. Thème clair et sombre.
    Les couleurs sont des variables : on change ici, tout suit.
    ===================================================================== */
 @import "tailwindcss";
@@ -9,14 +9,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --fond: #fbf6ef;
+  /* Fond gris froid (pas de crème), surfaces blanches, texte bleu nuit. */
+  --fond: #eceef2;
   --surface: #ffffff;
-  --texte: #14213d;
-  --doux: #55607a;
-  --bord: #e7d8c4;
+  --texte: #131c31;
+  --doux: #5a6275;
+  --bord: #d6dae2;
   --orange: #f26b1d;
-  --nuit: #14213d;
-  --danger: #b42318;
+  --nuit: #131c31;
+  --danger: #c0271b;
+  --succes: #1d7a46;
+  /* Parquet : seulement pour dessiner le terrain (tirs, plays). */
   --bois-1: #e9c49a;
   --bois-2: #dcae7c;
   --bois-ligne: #c8915b;
@@ -24,14 +27,15 @@
 }
 
 .dark {
-  --fond: #0e1628;
-  --surface: #17223a;
-  --texte: #f3ede4;
-  --doux: #a9b1c2;
-  --bord: #2a3754;
+  --fond: #0b111d;
+  --surface: #151d2e;
+  --texte: #eef1f6;
+  --doux: #9aa3b5;
+  --bord: #283248;
   --orange: #ff7a2e;
-  --nuit: #14213d;
-  --danger: #f97066;
+  --nuit: #1f2c47;
+  --danger: #f2685c;
+  --succes: #4cc07f;
   --bois-1: #5e4129;
   --bois-2: #523823;
   --bois-ligne: #3f2a19;
@@ -48,7 +52,11 @@
   --color-orange: var(--orange);
   --color-nuit: var(--nuit);
   --color-danger: var(--danger);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-succes: var(--succes);
+  /* Barlow : police dessinée pour la signalétique, lisible au gymnase.
+     Barlow Condensed (titres, chiffres, boutons) rappelle les tableaux de marque. */
+  --font-sans: var(--police-texte), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--police-titre), var(--police-texte), system-ui, sans-serif;
 }
 
 body {
@@ -58,13 +66,15 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Bandeau en lames de parquet (dégradés CSS, aucune image à charger). */
-.parquet {
-  background-color: var(--bois-1);
-  background-image:
-    repeating-linear-gradient(90deg, transparent 0 119px, var(--bois-ligne) 119px 120px),
-    repeating-linear-gradient(0deg, var(--bois-1) 0 22px, var(--bois-2) 22px 23px, var(--bois-1) 23px 44px, var(--bois-ligne) 44px 45px);
+/* Titres : Barlow Condensed en capitales, comme sur une feuille de match. */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
 }
+h1 { text-transform: uppercase; }
+
+/* Chiffres alignés (scores, minutes, stats). */
+.chiffres { font-variant-numeric: tabular-nums; }
 
 /* Le focus clavier doit toujours se voir (accessibilité). */
 :focus-visible {

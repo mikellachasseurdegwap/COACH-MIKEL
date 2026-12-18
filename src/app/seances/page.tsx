@@ -6,11 +6,12 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Protege } from "@/components/Session";
-import { Bouton, Carte, Chargement, Champ, MessageErreur, Selecteur, TitrePage } from "@/components/ui";
+import { Bouton, Carte, Chargement, Champ, MessageErreur, Selecteur, TitrePage, LISTE, LIGNE } from "@/components/ui";
 import { listerEquipes, type Equipe } from "@/lib/donnees";
 import { creerSeance, listerSeances, type SeanceResume } from "@/lib/donnees-seances";
 import { messageErreur, validerSeance } from "@/lib/regles";
 import { aujourdhui, dateCourte } from "@/lib/dates";
+import { Plus } from "lucide-react";
 
 function ListeSeances() {
   const router = useRouter();
@@ -59,10 +60,9 @@ function ListeSeances() {
 
   const Ligne = ({ s }: { s: SeanceResume }) => (
     <li>
-      <Link href={`/seances/${s.id}`} className="block">
-        <Carte className="flex items-center justify-between hover:border-orange">
+      <Link href={`/seances/${s.id}`} className={`${LIGNE} justify-between`}>
           <div>
-            <p className="font-bold">
+            <p className="chiffres font-semibold">
               {dateCourte(s.date)} {s.heure && `· ${s.heure}`}
             </p>
             <p className="text-doux">
@@ -70,11 +70,10 @@ function ListeSeances() {
               {s.theme && ` · ${s.theme}`}
             </p>
           </div>
-          <div className="text-right text-sm text-doux">
+          <div className="chiffres text-right text-sm text-doux">
             <p>{s.duree_totale} min</p>
             {s.nb_presents > 0 && <p>{s.nb_presents} présents</p>}
           </div>
-        </Carte>
       </Link>
     </li>
   );
@@ -110,7 +109,7 @@ function ListeSeances() {
         </Carte>
       ) : (
         <Bouton onClick={() => setFormOuvert(true)} disabled={equipes.length === 0}>
-          + Nouvelle séance
+          <Plus aria-hidden /> Nouvelle séance
         </Bouton>
       )}
 
@@ -128,7 +127,7 @@ function ListeSeances() {
       <section className="space-y-2">
         <h2 className="text-xl font-bold">À venir</h2>
         {aVenir.length === 0 && <p className="text-doux">Aucune séance prévue.</p>}
-        <ul className="space-y-2">
+        <ul className={aVenir.length ? LISTE : ""}>
           {aVenir.map((s) => (
             <Ligne key={s.id} s={s} />
           ))}
@@ -137,7 +136,7 @@ function ListeSeances() {
       {passees.length > 0 && (
         <section className="space-y-2">
           <h2 className="text-xl font-bold">Passées</h2>
-          <ul className="space-y-2">
+          <ul className={LISTE}>
             {passees.map((s) => (
               <Ligne key={s.id} s={s} />
             ))}
