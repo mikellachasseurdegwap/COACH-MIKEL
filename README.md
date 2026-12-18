@@ -10,7 +10,7 @@ Application web installable (PWA), en français simple, mobile d'abord.
 
 L'appli est en ligne sur **Railway** (une base PostgreSQL + l'appli Next.js).
 Chaque envoi sur la branche `main` de GitHub la remet en ligne automatiquement,
-et `npm run db:migrer` met la base à jour avant (voir `railway.json`).
+et la base est mise à jour au démarrage (`npm start` lance `scripts/migrer.mjs`).
 
 Variables du service sur Railway : `DATABASE_URL` et `SESSION_SECRET` (générée au hasard).
 
