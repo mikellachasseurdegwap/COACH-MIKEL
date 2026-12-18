@@ -5,6 +5,7 @@
 // synchronisation, sans toucher aux pages.
 // =====================================================================
 import type { SaisieEquipe, SaisieJoueur } from "./regles";
+import { mettreEnAttente, peutAttendre, type Changement } from "./horsligne";
 
 export type Profil = { prenom: string; nom: string; club: string };
 
@@ -38,6 +39,12 @@ export async function appel<T>(chemin: string, methode = "GET", corps?: unknown)
       credentials: "same-origin",
     });
   } catch {
+    // Pas de réseau : si c'est une modification, on la garde pour plus tard
+    // (elle partira toute seule au retour du réseau) et on fait comme si c'était bon.
+    if (methode !== "GET" && peutAttendre(methode, chemin)) {
+      mettreEnAttente(methode as Changement["methode"], chemin, corps);
+      return {} as T;
+    }
     throw new ErreurServeur("RESEAU", 0);
   }
   const donnees = await reponse.json().catch(() => ({}));
