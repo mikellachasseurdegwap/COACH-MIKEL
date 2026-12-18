@@ -2,11 +2,15 @@
 import { route } from "@/serveur/outils";
 import { effacerTout, exporterTout } from "@/serveur/requetes";
 import { exporterMatchs } from "@/serveur/requetes-matchs";
+import { effacerPlays, exporterPlays } from "@/serveur/requetes-plays";
 
 // Les matchs sont effacés avec les équipes (suppression en cascade).
-export const GET = route(async () => Response.json({ ...(await exporterTout()), ...(await exporterMatchs()) }));
+export const GET = route(async () =>
+  Response.json({ ...(await exporterTout()), ...(await exporterMatchs()), plays: await exporterPlays() }),
+);
 
 export const DELETE = route(async () => {
+  await effacerPlays();
   await effacerTout();
   return Response.json({ ok: true });
 });
