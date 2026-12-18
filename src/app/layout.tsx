@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <FournisseurSession>
-          <header className="parquet border-b-4 border-orange pt-[env(safe-area-inset-top)]">
+          <header className="parquet border-b-4 print:hidden border-orange pt-[env(safe-area-inset-top)]">
             <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-3">
               <Link href="/" className="rounded-full bg-nuit px-4 py-2 text-lg font-extrabold text-white">
                 🏀 Coach Mikel
@@ -49,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </header>
           {/* Suspense : les infos de l'adresse (page, identifiant) arrivent au moment de l'affichage. */}
-          <main className="mx-auto w-full max-w-xl flex-1 px-4 pt-5 pb-28">
+          <main className="mx-auto w-full max-w-xl flex-1 px-4 pt-5 pb-28 print:max-w-none print:p-0">
             <Suspense fallback={<p className="p-6 text-center text-doux">Chargement…</p>}>{children}</Suspense>
           </main>
           <Suspense fallback={null}>

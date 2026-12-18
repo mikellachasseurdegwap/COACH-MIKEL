@@ -71,3 +71,13 @@ body {
   outline: 3px solid var(--orange);
   outline-offset: 2px;
 }
+
+/* Impression (fiches A4) : fond blanc, texte noir, pas d'ombres. */
+@media print {
+  :root, .dark {
+    --fond: #fff; --surface: #fff; --texte: #000; --doux: #333; --bord: #999;
+  }
+  @page { size: A4; margin: 12mm; }
+  body { font-size: 11pt; }
+  .fiche-bloc { break-inside: avoid; }
+}

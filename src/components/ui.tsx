@@ -2,6 +2,7 @@
 // Petites briques d'interface réutilisées partout.
 // Règle : gros boutons (au moins 48 px de haut) pour le pouce.
 // =====================================================================
+import type React from "react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 import Link from "next/link";
 
@@ -118,3 +119,35 @@ export function TitrePage({ children, retour }: { children: ReactNode; retour?: 
   );
 }
 
+
+/** Zone de texte sur plusieurs lignes. */
+export function ZoneTexte({
+  label,
+  aide,
+  ...props
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; aide?: string }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block font-semibold">{label}</span>
+      <textarea
+        rows={3}
+        className="w-full rounded-xl border-2 border-bord bg-surface px-4 py-3 text-base outline-none focus:border-orange"
+        {...props}
+      />
+      {aide && <span className="mt-1 block text-sm text-doux">{aide}</span>}
+    </label>
+  );
+}
+
+/** Petite pastille (thème, catégorie…). */
+export function Pastille({ children, active = false }: { children: ReactNode; active?: boolean }) {
+  return (
+    <span
+      className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${
+        active ? "bg-orange text-nuit" : "bg-bord/60 text-texte"
+      }`}
+    >
+      {children}
+    </span>
+  );
+}
