@@ -1,7 +1,7 @@
 "use client";
 // =====================================================================
 // Mon compte : profil du coach, thème, et "Mes données" (RGPD) :
-// tout télécharger, tout supprimer, se déconnecter.
+// tout télécharger, tout effacer, se déconnecter.
 // =====================================================================
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -10,19 +10,18 @@ import { ChoixDuTheme } from "@/components/Theme";
 import { BoutonConfirmer } from "@/components/BoutonConfirmer";
 import { Bouton, Carte, Champ, Chargement, MessageErreur, TitrePage } from "@/components/ui";
 import {
+  effacerMesDonnees,
   enregistrerProfil,
   exporterMesDonnees,
   lireProfil,
-  supprimerMonCompte,
+  seDeconnecter,
   type Profil,
 } from "@/lib/donnees";
-import { supabase } from "@/lib/supabase";
 import { messageErreur } from "@/lib/regles";
 
 function MonCompte() {
   const router = useRouter();
-  const { session } = useSession();
-  const idCoach = session!.user.id;
+  const { email, rafraichir } = useSession();
   const [profil, setProfil] = useState<Profil | null>(null);
   const [erreur, setErreur] = useState("");
   const [message, setMessage] = useState("");
@@ -30,12 +29,12 @@ function MonCompte() {
 
   useEffect(() => {
     lireProfil()
-      .then((p) => setProfil(p ?? { id: idCoach, prenom: "", nom: "", club: "" }))
+      .then(setProfil)
       .catch((e) => {
         setErreur(messageErreur(e));
-        setProfil({ id: idCoach, prenom: "", nom: "", club: "" });
+        setProfil({ prenom: "", nom: "", club: "" });
       });
-  }, [idCoach]);
+  }, []);
 
   if (!profil) return <Chargement />;
 
@@ -74,7 +73,7 @@ function MonCompte() {
 
       <Carte>
         <form onSubmit={enregistrer} className="space-y-4">
-          <p className="text-doux">Connecté avec {session!.user.email}</p>
+          <p className="text-doux">Connecté avec {email}</p>
           <div className="grid grid-cols-2 gap-3">
             <Champ label="Prénom" value={profil.prenom} onChange={(e) => setProfil({ ...profil, prenom: e.target.value })} />
             <Champ label="Nom" value={profil.nom} onChange={(e) => setProfil({ ...profil, nom: e.target.value })} />
@@ -108,7 +107,8 @@ function MonCompte() {
         <Bouton
           variante="secondaire"
           onClick={async () => {
-            await supabase().auth.signOut();
+            await seDeconnecter();
+            await rafraichir();
             router.replace("/");
           }}
         >
@@ -116,9 +116,10 @@ function MonCompte() {
         </Bouton>
 
         <Carte className="space-y-3 border-danger/50">
-          <p className="font-semibold">Supprimer mon compte</p>
+          <p className="font-semibold">Tout effacer</p>
           <p className="text-sm text-doux">
-            Efface ton compte, tes équipes et tous tes joueurs. On ne peut pas revenir en arrière.
+            Efface ton profil, tes équipes et tous tes joueurs. On ne peut pas revenir en arrière.
+            Pense à télécharger tes données avant.
             Tape <strong>SUPPRIMER</strong> pour débloquer le bouton.
           </p>
           <Champ label="Confirmation" value={motSuppression} onChange={(e) => setMotSuppression(e.target.value)} />
@@ -127,14 +128,15 @@ function MonCompte() {
               confirmation="Dernier appui : tout effacer"
               onConfirmer={async () => {
                 try {
-                  await supprimerMonCompte();
+                  await effacerMesDonnees();
+                  await rafraichir();
                   router.replace("/");
                 } catch (e) {
                   setErreur(messageErreur(e));
                 }
               }}
             >
-              Supprimer mon compte et mes données
+              Effacer toutes mes données
             </BoutonConfirmer>
           )}
         </Carte>

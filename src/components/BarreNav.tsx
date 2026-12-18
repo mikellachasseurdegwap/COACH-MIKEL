@@ -14,8 +14,8 @@ const ONGLETS = [
 
 export function BarreNav() {
   const chemin = usePathname();
-  const { session } = useSession();
-  if (!session) return null;
+  const { connecte } = useSession();
+  if (!connecte) return null;
 
   return (
     <nav

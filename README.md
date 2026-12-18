@@ -6,84 +6,52 @@ Application web installable (PWA), en français simple, mobile d'abord.
 > **Étape 1 — Base** : connexion sans mot de passe, compte coach, équipes, joueurs,
 > thème parquet clair et sombre, export et suppression des données (RGPD).
 
-## Ce qu'il te faut
+## Où elle tourne
 
-- [Node.js](https://nodejs.org) 22 ou plus (`node -v` pour vérifier)
-- Un compte [Supabase](https://supabase.com) (gratuit)
+L'appli est en ligne sur **Railway** (une base PostgreSQL + l'appli Next.js).
+Chaque envoi sur la branche `main` de GitHub la remet en ligne automatiquement,
+et `npm run db:migrer` met la base à jour avant (voir `railway.json`).
 
-## 1. Installer
+Variables du service sur Railway : `DATABASE_URL`, `COACH_EMAIL`, `SESSION_SECRET`,
+et en option `RESEND_API_KEY` (envoi du code par mail).
+
+## Connexion
+
+L'appli sert à **un seul coach**. Seule l'adresse `COACH_EMAIL` reçoit un code à
+6 chiffres (valable 10 minutes, 5 essais). Une fois connecté, l'appareil reste
+connecté **1 an**. Sans `RESEND_API_KEY`, le code s'affiche dans les journaux
+(terminal en local, onglet Logs sur Railway).
+
+## Lancer sur ton ordi (facultatif)
+
+Il te faut [Node.js](https://nodejs.org) 22 ou plus et une base PostgreSQL
+(par exemple l'adresse publique de la base Railway).
 
 ```bash
-git clone https://github.com/mikellachasseurdegwap/coach-mikel.git
-cd coach-mikel
 npm install
+cp .env.example .env.local   # puis remplis les valeurs
+npm run db:migrer            # crée les tables (ou les met à jour)
+npm run dev                  # http://localhost:3000
 ```
 
-## 2. Préparer Supabase (une seule fois)
+## Tester l'étape 1 (à la main)
 
-1. Sur supabase.com, crée un projet (région Europe, par exemple Paris ou Francfort).
-2. **SQL Editor** > New query : colle tout le fichier
-   `supabase/migrations/0001_base.sql`, puis **Run**. Ça crée les tables, la sécurité
-   et la règle des moins de 15 ans.
-3. **Authentication > URL Configuration** :
-   - Site URL : `http://localhost:3000`
-   - Redirect URLs : ajoute `http://localhost:3000/**`
-4. **Authentication > Emails > Magic Link** : pour recevoir aussi un **code**,
-   ajoute `{{ .Token }}` dans le modèle. Exemple :
-
-   ```html
-   <h2>Ton code Coach Mikel</h2>
-   <p style="font-size:28px;font-weight:bold">{{ .Token }}</p>
-   <p>Ou clique ici : <a href="{{ .ConfirmationURL }}">me connecter</a></p>
-   ```
-5. **Project Settings > API** (ou bouton **Connect**) : copie l'URL du projet et la clé
-   publique (`anon` ou `publishable`). **Jamais** la clé `service_role`.
-
-## 3. Brancher l'appli
-
-```bash
-cp .env.example .env.local
-```
-
-Ouvre `.env.local` et colle l'URL et la clé publique. Ce fichier reste sur ton ordi
-(il n'est pas envoyé sur GitHub).
-
-## 4. Lancer
-
-```bash
-npm run dev
-```
-
-Ouvre http://localhost:3000. Sur ton téléphone (même wifi) : `http://IP-de-ton-ordi:3000`.
-
-## 5. Tester l'étape 1 (à la main)
-
-1. **Connexion** : « Se connecter », tape ton mail, tape le code reçu → tu arrives sur « Mes équipes ».
-2. **Équipe** : crée « U13 filles », catégorie U13 → tu arrives sur la page de l'équipe.
-3. **Joueurs** : ajoute un adulte (né en 1998) → ça passe sans case à cocher.
-   Ajoute un enfant (né en 2014) → la case « accord des parents » apparaît ;
+1. **Connexion** : « Se connecter », ton mail, le code reçu → « Mes équipes ».
+2. **Équipe** : crée « U11 » → tu arrives sur la page de l'équipe.
+3. **Joueurs** : un enfant né en 2016 → la case « accord des parents » apparaît ;
    sans la cocher, l'appli refuse.
 4. **Fiche joueur** : touche un joueur, change son numéro, « Enregistrer », puis « Retirer le joueur » (2 appuis).
 5. **Thème** : « Mon compte » > Clair / Sombre / Auto.
 6. **Mes données** : « Télécharger toutes mes données » → un fichier `.json`.
-7. **Sécurité** : connecte-toi avec un 2ᵉ mail (navigation privée) → tu ne vois pas les équipes du 1ᵉʳ.
-8. **Suppression** : avec le 2ᵉ compte, tape SUPPRIMER puis supprime le compte.
+7. **Autre mail** : avec une autre adresse, aucun code n'arrive.
 
-## 6. Tests automatiques
-
-```bash
-npm test        # règles : âge, accord des parents, validation, tri
-npm run lint    # qualité du code
-npm run build   # vérifie que l'appli se construit
-```
-
-Test de la base (optionnel, avec un PostgreSQL local) :
+## Tests automatiques
 
 ```bash
-createdb essai
-psql -d essai -f supabase/tests/00_faux_supabase.sql
-psql -d essai -f supabase/migrations/0001_base.sql
-psql -d essai -f supabase/tests/01_securite.sql
+npm test        # règles (âge, accord des parents…) + connexion (cookie signé, codes)
+npm run lint
+npm run build
+psql "$DATABASE_URL" -f db/tests/essai_regles.sql   # règle des moins de 15 ans dans la base
 ```
 
 ## Organisation du code
@@ -99,24 +67,22 @@ src/
   components/          briques d'interface (boutons, formulaires, barre du bas…)
   lib/
     regles.ts          règles métier (testées dans regles.test.ts)
-    donnees.ts         lecture/écriture des données (point unique, prêt pour le hors ligne)
-    supabase.ts        connexion à Supabase
-supabase/
-  migrations/          le SQL à coller dans Supabase
-  tests/               tests de sécurité de la base
+    donnees.ts         appels au serveur depuis les pages (point unique, prêt pour le hors ligne)
+  serveur/             côté serveur : session, requêtes SQL, envoi du mail
+  app/api/             les routes du serveur (/api/equipes, /api/joueurs…)
+db/                    le SQL de la base (+ tests)
+scripts/migrer.mjs     installe / met à jour la base
 ```
 
 ## Choix techniques
 
-- **Next.js 16 + TypeScript + Tailwind CSS 4**.
-- **Supabase** pour les comptes et la base. Les pages parlent à Supabase depuis le
-  navigateur ; la sécurité est faite dans la base (Row Level Security) : un coach ne
-  voit que ses données. Ce choix rend le mode hors ligne (étape 6) plus simple.
+- **Next.js 16 + TypeScript + Tailwind CSS 4**, base **PostgreSQL**, hébergé sur **Railway**.
+- **Un seul coach** : pas de comptes, juste une connexion réservée à ton mail.
 - **Moins de données possible** sur les joueurs : prénom, nom (facultatif), année de
   naissance, numéro, poste, catégorie. Pas d'adresse, pas de téléphone.
 - **Accord des parents** : on ne connaît que l'année de naissance, donc on le demande
   dès que le joueur *peut* avoir moins de 15 ans (année en cours − année de naissance ≤ 15).
-  La règle est vérifiée dans l'appli **et** dans la base.
+  La règle est vérifiée dans l'appli, sur le serveur **et** dans la base.
 
 ## Prochaines étapes
 

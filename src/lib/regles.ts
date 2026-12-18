@@ -155,24 +155,29 @@ export function trierJoueurs<T extends { numero: number | null; prenom: string }
   });
 }
 
-/** Transforme une erreur technique (Supabase) en phrase simple. */
-export function messageErreur(erreur: unknown): string {
-  const texte =
-    erreur && typeof erreur === "object" && "message" in erreur
-      ? String((erreur as { message: unknown }).message)
-      : String(erreur ?? "");
+/** Phrases simples pour chaque code d'erreur renvoyé par le serveur. */
+const MESSAGES: Record<string, string> = {
+  ACCORD_PARENTS_MANQUANT: "Moins de 15 ans : il faut l'accord des parents.",
+  RESEAU: "Pas de réseau. Réessaie dans un moment.",
+  TROP_DE_DEMANDES: "Attends 30 secondes avant de redemander un code.",
+  CODE_FAUX: "Code faux. Vérifie et réessaie.",
+  CODE_EXPIRE: "Code trop vieux ou trop d'essais. Demande un nouveau code.",
+  MAIL_NON_ENVOYE: "Le mail n'est pas parti. Réessaie dans un moment.",
+  INTROUVABLE: "Introuvable : cet élément a peut-être été supprimé.",
+  SAISIE_INVALIDE: "Une information n'est pas bonne. Vérifie le formulaire.",
+  NON_CONNECTE: "Tu n'es plus connecté. Reconnecte-toi.",
+};
 
-  if (texte.includes("ACCORD_PARENTS_MANQUANT")) {
-    return "Moins de 15 ans : il faut l'accord des parents.";
-  }
-  if (/fetch|network|Failed to fetch/i.test(texte)) {
-    return "Pas de réseau. Réessaie dans un moment.";
-  }
-  if (/rate limit|security purposes/i.test(texte)) {
-    return "Trop d'essais. Attends une minute puis réessaie.";
-  }
-  if (/expired|invalid/i.test(texte) && /otp|token/i.test(texte)) {
-    return "Code faux ou trop vieux. Demande un nouveau code.";
+/** Transforme une erreur (code serveur ou autre) en phrase simple. */
+export function messageErreur(erreur: unknown): string {
+  const code =
+    erreur && typeof erreur === "object" && "code" in erreur
+      ? String((erreur as { code: unknown }).code)
+      : erreur && typeof erreur === "object" && "message" in erreur
+        ? String((erreur as { message: unknown }).message)
+        : String(erreur ?? "");
+  for (const [cle, texte] of Object.entries(MESSAGES)) {
+    if (code.includes(cle)) return texte;
   }
   return "Oups, ça n'a pas marché. Réessaie.";
 }

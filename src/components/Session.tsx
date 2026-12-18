@@ -1,64 +1,61 @@
 "use client";
 // =====================================================================
-// Session du coach : sait si quelqu'un est connecté, partout dans l'appli.
-// <Protege> renvoie vers /connexion si personne n'est connecté.
+// Session du coach : sait si le coach est connecté, partout dans l'appli.
+// <Protege> renvoie vers /connexion si ce n'est pas le cas.
 // =====================================================================
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import type { Session } from "@supabase/supabase-js";
-import { supabase, supabaseConfigure } from "@/lib/supabase";
-import { Chargement, Carte } from "./ui";
+import { lireSession } from "@/lib/donnees";
+import { Chargement } from "./ui";
 
-type EtatSession = { session: Session | null; chargement: boolean };
+type EtatSession = {
+  connecte: boolean;
+  email: string | null;
+  chargement: boolean;
+  /** Relit la session (après connexion ou déconnexion). */
+  rafraichir: () => Promise<void>;
+};
 
-const ContexteSession = createContext<EtatSession>({ session: null, chargement: true });
+const ContexteSession = createContext<EtatSession>({
+  connecte: false,
+  email: null,
+  chargement: true,
+  rafraichir: async () => {},
+});
 
 export function FournisseurSession({ children }: { children: ReactNode }) {
-  const [etat, setEtat] = useState<EtatSession>({ session: null, chargement: supabaseConfigure });
+  const [etat, setEtat] = useState({ connecte: false, email: null as string | null, chargement: true });
 
-  useEffect(() => {
-    if (!supabaseConfigure) return;
-    const s = supabase();
-    // 1. Session déjà gardée sur l'appareil ?
-    s.auth.getSession().then(({ data }) => setEtat({ session: data.session, chargement: false }));
-    // 2. On écoute les changements (connexion, déconnexion, renouvellement).
-    const { data } = s.auth.onAuthStateChange((_evenement, session) =>
-      setEtat({ session, chargement: false }),
-    );
-    return () => data.subscription.unsubscribe();
+  const rafraichir = useCallback(async () => {
+    try {
+      const s = await lireSession();
+      setEtat({ connecte: s.connecte, email: s.email, chargement: false });
+    } catch {
+      setEtat({ connecte: false, email: null, chargement: false });
+    }
   }, []);
 
-  return <ContexteSession.Provider value={etat}>{children}</ContexteSession.Provider>;
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de la session au démarrage
+    rafraichir();
+  }, [rafraichir]);
+
+  return <ContexteSession.Provider value={{ ...etat, rafraichir }}>{children}</ContexteSession.Provider>;
 }
 
 export function useSession() {
   return useContext(ContexteSession);
 }
 
-/** Message affiché tant que .env.local n'est pas rempli. */
-export function ConfigManquante() {
-  return (
-    <Carte>
-      <h2 className="text-lg font-bold">Supabase n&apos;est pas encore branché</h2>
-      <p className="mt-2 text-doux">
-        Copie <code>.env.example</code> en <code>.env.local</code>, mets l&apos;adresse et la clé
-        publique de ton projet Supabase, puis relance <code>npm run dev</code>. Tout est expliqué
-        dans le README.
-      </p>
-    </Carte>
-  );
-}
-
 /** Enveloppe pour les pages réservées au coach connecté. */
 export function Protege({ children }: { children: ReactNode }) {
-  const { session, chargement } = useSession();
+  const { connecte, chargement } = useSession();
   const router = useRouter();
 
   useEffect(() => {
-    if (supabaseConfigure && !chargement && !session) router.replace("/connexion");
-  }, [chargement, session, router]);
+    if (!chargement && !connecte) router.replace("/connexion");
+  }, [chargement, connecte, router]);
 
-  if (!supabaseConfigure) return <ConfigManquante />;
-  if (chargement || !session) return <Chargement />;
+  if (chargement || !connecte) return <Chargement />;
   return <>{children}</>;
 }

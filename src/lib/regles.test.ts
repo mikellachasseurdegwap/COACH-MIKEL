@@ -103,6 +103,10 @@ describe("trierJoueurs", () => {
 describe("messageErreur", () => {
   it("traduit l'erreur d'accord des parents", () => {
     expect(messageErreur({ message: "ACCORD_PARENTS_MANQUANT" })).toContain("accord des parents");
+    expect(messageErreur({ code: "ACCORD_PARENTS_MANQUANT" })).toContain("accord des parents");
+  });
+  it("traduit un code faux", () => {
+    expect(messageErreur({ code: "CODE_FAUX" })).toBe("Code faux. Vérifie et réessaie.");
   });
   it("donne un message simple par défaut", () => {
     expect(messageErreur(new Error("boom"))).toBe("Oups, ça n'a pas marché. Réessaie.");

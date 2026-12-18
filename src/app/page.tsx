@@ -1,11 +1,10 @@
 "use client";
 // Page d'accueil : présente l'appli, ou envoie le coach connecté vers ses équipes.
-import { useSession, ConfigManquante } from "@/components/Session";
+import { useSession } from "@/components/Session";
 import { BoutonLien, Carte } from "@/components/ui";
-import { supabaseConfigure } from "@/lib/supabase";
 
 export default function Accueil() {
-  const { session } = useSession();
+  const { connecte } = useSession();
 
   return (
     <div className="space-y-5">
@@ -19,9 +18,7 @@ export default function Accueil() {
         tes données restent à toi.
       </p>
 
-      {!supabaseConfigure ? (
-        <ConfigManquante />
-      ) : session ? (
+      {connecte ? (
         <BoutonLien href="/equipes">Voir mes équipes</BoutonLien>
       ) : (
         <BoutonLien href="/connexion">Se connecter</BoutonLien>
