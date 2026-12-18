@@ -23,7 +23,6 @@ export const config = {
     }
     return s;
   },
-  emailCoach: () => variable("COACH_EMAIL"),
 };
 
 // ------------------------------------------------------------ Base de données
@@ -97,34 +96,5 @@ export async function lireJson(requete: Request): Promise<Record<string, unknown
     return corps && typeof corps === "object" ? corps : {};
   } catch {
     return {};
-  }
-}
-
-// ------------------------------------------------------------------ Mail
-
-/**
- * Envoie le code de connexion au coach.
- * Avec RESEND_API_KEY : vrai mail (service Resend).
- * Sans : le code s'affiche dans les journaux du serveur (pratique en local).
- */
-export async function envoyerCode(email: string, code: string): Promise<void> {
-  const cle = process.env.RESEND_API_KEY;
-  if (!cle) {
-    console.log(`[Coach Mikel] Code de connexion pour ${email} : ${code}`);
-    return;
-  }
-  const reponse = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.MAIL_EXPEDITEUR ?? "Coach Mikel <onboarding@resend.dev>",
-      to: [email],
-      subject: `Ton code Coach Mikel : ${code}`,
-      text: `Ton code de connexion : ${code}\n\nIl marche pendant 10 minutes.\nSi tu n'as rien demandé, ignore ce mail.`,
-      html: `<p>Ton code de connexion Coach Mikel :</p><p style="font-size:32px;font-weight:bold;letter-spacing:6px">${code}</p><p>Il marche pendant 10 minutes. Si tu n'as rien demandé, ignore ce mail.</p>`,
-    }),
-  });
-  if (!reponse.ok) {
-    throw new ErreurApi(502, "MAIL_NON_ENVOYE", `Resend a refusé : ${reponse.status} ${await reponse.text()}`);
   }
 }

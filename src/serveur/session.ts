@@ -3,12 +3,15 @@
 // Contenu du cookie : "<date d'expiration>.<signature>".
 // Fonctions pures, testées dans session.test.ts.
 // =====================================================================
-import { createHash, createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
+
+const scryptAsync = promisify(scrypt) as (mdp: string, sel: Buffer, longueur: number) => Promise<Buffer>;
 
 export const NOM_COOKIE = "cm_session";
 export const DUREE_SESSION_MS = 365 * 24 * 3600 * 1000; // 1 an : on se connecte une fois par appareil
-export const DUREE_CODE_MS = 10 * 60 * 1000; // un code vaut 10 minutes
-export const ESSAIS_MAX = 5; // 5 essais par code, puis il faut en redemander un
+export const ESSAIS_MAX = 10; // 10 essais ratés en 15 minutes = blocage
+export const LONGUEUR_MIN_MDP = 8;
 
 function signer(texte: string, secret: string): string {
   return createHmac("sha256", secret).update(texte).digest("base64url");
@@ -41,17 +44,23 @@ export function lireCookie(entete: string | null, nom: string): string | undefin
   return undefined;
 }
 
-/** Code à 6 chiffres, tiré au hasard de façon sûre. */
-export function nouveauCode(): string {
-  return String(randomInt(0, 1_000_000)).padStart(6, "0");
+/** Le mot de passe est-il assez long ? */
+export function motDePasseAssezLong(mdp: string): boolean {
+  return mdp.length >= LONGUEUR_MIN_MDP;
 }
 
-/** On ne garde jamais le code en clair en base : seulement son empreinte. */
-export function empreinteCode(code: string, secret: string): string {
-  return createHash("sha256").update(`${secret}:${code.trim()}`).digest("hex");
+/** Empreinte du mot de passe (scrypt + sel au hasard) : "sel.empreinte" en hexadécimal. */
+export async function empreinteMotDePasse(mdp: string): Promise<string> {
+  const sel = randomBytes(16);
+  const cle = await scryptAsync(mdp, sel, 64);
+  return `${sel.toString("hex")}.${cle.toString("hex")}`;
 }
 
-/** Compare deux adresses mail sans tenir compte des majuscules ni des espaces. */
-export function memeEmail(a: string, b: string): boolean {
-  return a.trim().toLowerCase() === b.trim().toLowerCase();
+/** Vérifie un mot de passe contre l'empreinte gardée en base. */
+export async function motDePasseCorrect(mdp: string, empreinte: string): Promise<boolean> {
+  const [selHex, cleHex] = empreinte.split(".");
+  if (!selHex || !cleHex) return false;
+  const attendue = Buffer.from(cleHex, "hex");
+  const calculee = await scryptAsync(mdp, Buffer.from(selHex, "hex"), attendue.length);
+  return timingSafeEqual(attendue, calculee);
 }

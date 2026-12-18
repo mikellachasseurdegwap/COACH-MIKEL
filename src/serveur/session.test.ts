@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   DUREE_SESSION_MS,
   creerJeton,
-  empreinteCode,
+  empreinteMotDePasse,
   jetonValide,
   lireCookie,
-  memeEmail,
-  nouveauCode,
+  motDePasseAssezLong,
+  motDePasseCorrect,
 } from "./session";
 
 const SECRET = "secret-de-test";
@@ -43,19 +43,23 @@ describe("lireCookie", () => {
   });
 });
 
-describe("codes", () => {
-  it("fait toujours 6 chiffres", () => {
-    for (let i = 0; i < 50; i++) expect(nouveauCode()).toMatch(/^\d{6}$/);
+describe("mot de passe", () => {
+  it("reconnaît le bon mot de passe et refuse un faux", async () => {
+    const empreinte = await empreinteMotDePasse("parquet-orange-2026");
+    expect(await motDePasseCorrect("parquet-orange-2026", empreinte)).toBe(true);
+    expect(await motDePasseCorrect("parquet-orange-2027", empreinte)).toBe(false);
   });
-  it("même code = même empreinte, code différent = empreinte différente", () => {
-    expect(empreinteCode("123456", SECRET)).toBe(empreinteCode(" 123456 ", SECRET));
-    expect(empreinteCode("123456", SECRET)).not.toBe(empreinteCode("123457", SECRET));
+  it("ne garde jamais le mot de passe en clair", async () => {
+    expect(await empreinteMotDePasse("parquet-orange-2026")).not.toContain("parquet");
   });
-});
-
-describe("memeEmail", () => {
-  it("ignore majuscules et espaces", () => {
-    expect(memeEmail(" Coach@Exemple.fr ", "coach@exemple.fr")).toBe(true);
-    expect(memeEmail("a@x.fr", "b@x.fr")).toBe(false);
+  it("deux empreintes du même mot de passe sont différentes (sel au hasard)", async () => {
+    expect(await empreinteMotDePasse("abcdefgh")).not.toBe(await empreinteMotDePasse("abcdefgh"));
+  });
+  it("refuse une empreinte cassée", async () => {
+    expect(await motDePasseCorrect("x", "nimportequoi")).toBe(false);
+  });
+  it("demande au moins 8 caractères", () => {
+    expect(motDePasseAssezLong("1234567")).toBe(false);
+    expect(motDePasseAssezLong("12345678")).toBe(true);
   });
 });

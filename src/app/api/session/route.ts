@@ -1,8 +1,8 @@
 // GET /api/session : suis-je connecté ?  DELETE /api/session : déconnexion.
-import { config, route } from "@/serveur/outils";
+import { route } from "@/serveur/outils";
 import { NOM_COOKIE } from "@/serveur/session";
 
-export const GET = route(async () => Response.json({ connecte: true, email: config.emailCoach() }));
+export const GET = route(async () => Response.json({ connecte: true }));
 
 export const DELETE = route(
   async () =>

@@ -21,7 +21,7 @@ import { messageErreur } from "@/lib/regles";
 
 function MonCompte() {
   const router = useRouter();
-  const { email, rafraichir } = useSession();
+  const { rafraichir } = useSession();
   const [profil, setProfil] = useState<Profil | null>(null);
   const [erreur, setErreur] = useState("");
   const [message, setMessage] = useState("");
@@ -73,7 +73,6 @@ function MonCompte() {
 
       <Carte>
         <form onSubmit={enregistrer} className="space-y-4">
-          <p className="text-doux">Connecté avec {email}</p>
           <div className="grid grid-cols-2 gap-3">
             <Champ label="Prénom" value={profil.prenom} onChange={(e) => setProfil({ ...profil, prenom: e.target.value })} />
             <Champ label="Nom" value={profil.nom} onChange={(e) => setProfil({ ...profil, nom: e.target.value })} />

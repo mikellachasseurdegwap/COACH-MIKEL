@@ -10,7 +10,6 @@ import { Chargement } from "./ui";
 
 type EtatSession = {
   connecte: boolean;
-  email: string | null;
   chargement: boolean;
   /** Relit la session (après connexion ou déconnexion). */
   rafraichir: () => Promise<void>;
@@ -18,20 +17,19 @@ type EtatSession = {
 
 const ContexteSession = createContext<EtatSession>({
   connecte: false,
-  email: null,
   chargement: true,
   rafraichir: async () => {},
 });
 
 export function FournisseurSession({ children }: { children: ReactNode }) {
-  const [etat, setEtat] = useState({ connecte: false, email: null as string | null, chargement: true });
+  const [etat, setEtat] = useState({ connecte: false, chargement: true });
 
   const rafraichir = useCallback(async () => {
     try {
       const s = await lireSession();
-      setEtat({ connecte: s.connecte, email: s.email, chargement: false });
+      setEtat({ connecte: s.connecte, chargement: false });
     } catch {
-      setEtat({ connecte: false, email: null, chargement: false });
+      setEtat({ connecte: false, chargement: false });
     }
   }, []);
 

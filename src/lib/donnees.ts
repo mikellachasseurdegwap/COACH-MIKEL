@@ -73,9 +73,9 @@ export const modifierJoueur = (id: string, j: SaisieJoueur) => appel<void>(`/api
 export const supprimerJoueur = (id: string) => appel<void>(`/api/joueurs/${id}`, "DELETE");
 
 // Connexion
-export const demanderCode = (email: string) => appel<void>("/api/connexion/code", "POST", { email });
-export const verifierCode = (code: string) => appel<void>("/api/connexion/verifier", "POST", { code });
-export const lireSession = () => appel<{ connecte: boolean; email: string }>("/api/session");
+export const motDePasseChoisi = () => appel<{ motDePasseChoisi: boolean }>("/api/connexion");
+export const seConnecter = (motDePasse: string) => appel<void>("/api/connexion", "POST", { motDePasse });
+export const lireSession = () => appel<{ connecte: boolean }>("/api/session");
 export const seDeconnecter = () => appel<void>("/api/session", "DELETE");
 
 // RGPD
