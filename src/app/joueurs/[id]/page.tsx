@@ -1,5 +1,6 @@
 "use client";
-// Fiche d'un joueur : modifier ses infos ou le retirer de l'équipe.
+// Fiche d'un joueur, en onglets : Infos (modifier / retirer), Progression
+// (objectifs + notes du mois), Bien-être (ressenti du jour), Entretiens.
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Protege } from "@/components/Session";
@@ -7,6 +8,18 @@ import { FormJoueur } from "@/components/FormJoueur";
 import { BoutonConfirmer } from "@/components/BoutonConfirmer";
 import { Carte, Chargement, MessageErreur, TitrePage } from "@/components/ui";
 import { lireJoueur, modifierJoueur, supprimerJoueur, type Joueur } from "@/lib/donnees";
+import { lireSuivi, type Suivi } from "@/lib/donnees-suivi";
+import { Progression } from "@/components/suivi/Progression";
+import { BienEtre } from "@/components/suivi/BienEtre";
+import { Entretiens } from "@/components/suivi/Entretiens";
+
+type Onglet = "infos" | "progression" | "bien-etre" | "entretiens";
+const ONGLETS: { cle: Onglet; label: string }[] = [
+  { cle: "infos", label: "Infos" },
+  { cle: "progression", label: "Progrès" },
+  { cle: "bien-etre", label: "Forme" },
+  { cle: "entretiens", label: "Entretiens" },
+];
 import { messageErreur } from "@/lib/regles";
 
 function FicheJoueur({ id }: { id: string }) {
@@ -14,6 +27,8 @@ function FicheJoueur({ id }: { id: string }) {
   const [joueur, setJoueur] = useState<Joueur | null | undefined>(undefined);
   const [erreur, setErreur] = useState("");
   const [enregistre, setEnregistre] = useState(false);
+  const [onglet, setOnglet] = useState<Onglet>("infos");
+  const [suivi, setSuivi] = useState<Suivi | null>(null);
 
   useEffect(() => {
     lireJoueur(id)
@@ -23,6 +38,14 @@ function FicheJoueur({ id }: { id: string }) {
         setJoueur(null);
       });
   }, [id]);
+
+  // Le suivi se charge seulement quand on ouvre un autre onglet que "Infos".
+  useEffect(() => {
+    if (onglet === "infos" || suivi) return;
+    lireSuivi(id)
+      .then(setSuivi)
+      .catch((e) => setErreur(messageErreur(e)));
+  }, [onglet, suivi, id]);
 
   if (joueur === undefined) return <Chargement />;
   if (joueur === null) {
@@ -43,6 +66,27 @@ function FicheJoueur({ id }: { id: string }) {
       </TitrePage>
       <MessageErreur>{erreur}</MessageErreur>
 
+      <div role="tablist" className="grid grid-cols-4 gap-1 rounded-2xl bg-bord/50 p-1">
+        {ONGLETS.map((o) => (
+          <button
+            key={o.cle}
+            role="tab"
+            aria-selected={onglet === o.cle}
+            onClick={() => setOnglet(o.cle)}
+            className={`min-h-12 rounded-xl text-sm font-bold ${onglet === o.cle ? "bg-surface shadow" : "text-doux"}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+
+      {onglet !== "infos" && !suivi && <Chargement />}
+      {onglet === "progression" && suivi && <Progression joueurId={id} suivi={suivi} onMaj={setSuivi} />}
+      {onglet === "bien-etre" && suivi && <BienEtre joueurId={id} suivi={suivi} onMaj={setSuivi} />}
+      {onglet === "entretiens" && suivi && <Entretiens joueurId={id} suivi={suivi} onMaj={setSuivi} />}
+
+      {onglet === "infos" && (
+      <>
       <Carte>
         <FormJoueur
           depart={joueur}
@@ -81,6 +125,8 @@ function FicheJoueur({ id }: { id: string }) {
       >
         Retirer le joueur
       </BoutonConfirmer>
+      </>
+      )}
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { Protege } from "@/components/Session";
 import { FormEquipe } from "@/components/FormEquipe";
 import { FormJoueur } from "@/components/FormJoueur";
 import { BoutonConfirmer } from "@/components/BoutonConfirmer";
-import { Bouton, Carte, Chargement, MessageErreur, TitrePage } from "@/components/ui";
+import { Bouton, BoutonLien, Carte, Chargement, MessageErreur, TitrePage } from "@/components/ui";
 import {
   creerJoueur,
   lireEquipe,
@@ -21,6 +21,9 @@ import {
   type Joueur,
 } from "@/lib/donnees";
 import { POSTES, messageErreur, trierJoueurs } from "@/lib/regles";
+import { lireAlertes, type Alerte } from "@/lib/donnees-suivi";
+import { lireAssiduite, type Assiduite } from "@/lib/donnees-seances";
+import { MESSAGE_ALERTE } from "@/lib/regles-suivi";
 
 function DetailEquipe({ id }: { id: string }) {
   const router = useRouter();
@@ -29,12 +32,16 @@ function DetailEquipe({ id }: { id: string }) {
   const [erreur, setErreur] = useState("");
   const [ajoutOuvert, setAjoutOuvert] = useState(false);
   const [reglagesOuverts, setReglagesOuverts] = useState(false);
+  const [alertes, setAlertes] = useState<Alerte[]>([]);
+  const [assiduite, setAssiduite] = useState<Assiduite[]>([]);
 
   const charger = useCallback(async () => {
     try {
-      const [e, j] = await Promise.all([lireEquipe(id), listerJoueurs(id)]);
+      const [e, j, a, p] = await Promise.all([lireEquipe(id), listerJoueurs(id), lireAlertes(id), lireAssiduite(id)]);
       setEquipe(e);
       setJoueurs(trierJoueurs(j));
+      setAlertes(a);
+      setAssiduite(p);
     } catch (err) {
       setErreur(messageErreur(err));
       setEquipe(null);
@@ -64,6 +71,24 @@ function DetailEquipe({ id }: { id: string }) {
       </p>
       <MessageErreur>{erreur}</MessageErreur>
 
+      {/* ---- Alertes bien-être ---- */}
+      {alertes.length > 0 && (
+        <div role="alert" className="space-y-2 rounded-2xl border-2 border-danger/60 bg-danger/10 p-3">
+          <p className="font-bold text-danger">⚠️ Joueurs à surveiller</p>
+          <ul className="space-y-1">
+            {alertes.map((a) => (
+              <li key={a.joueur_id}>
+                <Link href={`/joueurs/${a.joueur_id}`} className="font-semibold underline">
+                  {a.prenom} {a.nom}
+                </Link>{" "}
+                : {a.raisons.join(", ")}
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm">{MESSAGE_ALERTE}</p>
+        </div>
+      )}
+
       {/* ---- Effectif ---- */}
       <section className="space-y-3">
         <h2 className="text-xl font-bold">
@@ -83,6 +108,12 @@ function DetailEquipe({ id }: { id: string }) {
                   </span>
                   <span className="block text-sm text-doux">
                     {j.poste ? POSTES[j.poste] : "Pas de poste"} · {j.annee_naissance}
+                    {(() => {
+                      const a = assiduite.find((x) => x.joueur_id === j.id);
+                      return a && a.seances_notees > 0
+                        ? ` · présent ${a.presences}/${a.seances_notees}${a.ressenti_moyen ? ` · ressenti ${a.ressenti_moyen}/5` : ""}`
+                        : "";
+                    })()}
                   </span>
                 </span>
                 <span aria-hidden className="text-doux">›</span>
@@ -91,6 +122,10 @@ function DetailEquipe({ id }: { id: string }) {
           ))}
         </ul>
       </section>
+
+      <BoutonLien href={`/seances`} variante="secondaire">
+        📋 Séances de l&apos;équipe
+      </BoutonLien>
 
       {ajoutOuvert ? (
         <Carte>
