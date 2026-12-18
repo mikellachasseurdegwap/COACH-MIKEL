@@ -5,8 +5,8 @@
 // - Lectures /api (GET) : réseau d'abord, sinon la dernière réponse gardée.
 // Les écritures hors ligne sont gérées par l'appli (file d'attente, voir src/lib/horsligne.ts).
 // =====================================================================
-const VERSION = "coach-mikel-v2";
-const PAGES_DE_BASE = ["/", "/equipes", "/seances", "/bibliotheque", "/plays", "/matchs", "/compte", "/connexion"];
+const VERSION = "coach-mikel-v3";
+const PAGES_DE_BASE = ["/", "/equipes", "/seances", "/bibliotheque", "/fiches", "/plays", "/matchs", "/compte", "/connexion"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

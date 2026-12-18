@@ -12,6 +12,7 @@ const ONGLETS = [
   { href: "/equipes", label: "Équipes", icone: "👥", aussi: ["/joueurs"] },
   { href: "/seances", label: "Séances", icone: "📋", aussi: [] },
   { href: "/bibliotheque", label: "Exos", icone: "📚", aussi: [] },
+  { href: "/fiches", label: "Fiches", icone: "📄", aussi: [] },
   { href: "/plays", label: "Plays", icone: "✏️", aussi: [] },
   { href: "/matchs", label: "Matchs", icone: "🏀", aussi: [] },
 ];
@@ -34,7 +35,7 @@ export function BarreNav() {
               <Link
                 href={o.href}
                 aria-current={actif ? "page" : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center text-xs font-semibold ${
+                className={`flex min-h-16 flex-col items-center justify-center text-[11px] font-semibold ${
                   actif ? "text-orange" : "text-doux"
                 }`}
               >

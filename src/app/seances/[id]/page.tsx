@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Protege } from "@/components/Session";
 import { BoutonConfirmer } from "@/components/BoutonConfirmer";
+import { BoutonFicheSeance } from "@/components/fiches/BoutonFicheSeance";
 import { Bouton, BoutonLien, Carte, Chargement, Champ, MessageErreur, Pastille, Selecteur, TitrePage, ZoneTexte } from "@/components/ui";
 import { listerEquipes, type Equipe } from "@/lib/donnees";
 import {
@@ -439,8 +440,9 @@ function DetailSeance({ id }: { id: string }) {
       </p>
       {seance.theme && <Pastille active>{seance.theme}</Pastille>}
 
+      <BoutonFicheSeance seance={seance} />
       <BoutonLien href={`/seances/${id}/fiche`} variante="secondaire">
-        🖨️ Fiche de séance (imprimer / PDF)
+        🖨️ Fiche BPJEPS automatique (imprimer / PDF)
       </BoutonLien>
 
       <div role="tablist" className="grid grid-cols-3 gap-1 rounded-2xl bg-bord/50 p-1">
