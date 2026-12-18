@@ -16,6 +16,7 @@ import {
   type Case,
   type Largeur,
 } from "@/lib/regles-fiches";
+import { ArrowDown, ArrowUp, Copy, Trash2 } from "lucide-react";
 
 /** Réduit une photo dans le téléphone avant de la ranger dans la fiche. */
 async function reduireImage(fichier: File): Promise<string> {
@@ -54,7 +55,7 @@ function PetitBouton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       type="button"
-      className="min-h-12 flex-1 rounded-xl border-2 border-bord bg-surface px-2 text-sm font-bold disabled:opacity-40"
+      className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-md border border-bord bg-surface px-2 text-sm font-semibold disabled:opacity-40"
       {...props}
     />
   );
@@ -89,13 +90,13 @@ export function PanneauCase({
     <div className="fixed inset-x-0 bottom-0 z-20 max-h-[62vh] overflow-y-auto rounded-t-3xl border-t-4 border-orange bg-fond p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl print:hidden">
       <div className="mx-auto max-w-xl space-y-3">
         <div className="flex items-center justify-between">
-          <p className="text-lg font-extrabold">
+          <p className="text-lg font-bold">
             {type.icone} {type.nom}
           </p>
           <button
             type="button"
             onClick={fermer}
-            className="min-h-12 rounded-xl bg-nuit px-4 font-bold text-white"
+            className="min-h-12 rounded-md bg-nuit px-4 font-bold text-white"
           >
             OK
           </button>
@@ -104,21 +105,21 @@ export function PanneauCase({
         {/* Place de la case */}
         <div className="flex gap-2">
           <PetitBouton onClick={monter} disabled={!monter} aria-label="Monter">
-            ↑ Monter
+            <ArrowUp aria-hidden size={16} /> Monter
           </PetitBouton>
           <PetitBouton
             onClick={descendre}
             disabled={!descendre}
             aria-label="Descendre"
           >
-            ↓ Descendre
+            <ArrowDown aria-hidden size={16} /> Descendre
           </PetitBouton>
-          <PetitBouton onClick={copier}>⧉ Copier</PetitBouton>
+          <PetitBouton onClick={copier}><Copy aria-hidden size={16} /> Copier</PetitBouton>
           <PetitBouton
             onClick={supprimer}
-            className="min-h-12 flex-1 rounded-xl border-2 border-danger px-2 text-sm font-bold text-danger"
+            className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-md border border-danger px-2 text-sm font-semibold text-danger"
           >
-            🗑 Retirer
+            <Trash2 aria-hidden size={18} /> Retirer
           </PetitBouton>
         </div>
 
@@ -130,7 +131,7 @@ export function PanneauCase({
                 key={l.valeur}
                 type="button"
                 onClick={() => changer({ largeur: l.valeur as Largeur })}
-                className={`min-h-12 flex-1 rounded-xl border-2 px-1 text-sm font-bold ${
+                className={`min-h-12 flex-1 rounded-md border-2 px-1 text-sm font-bold ${
                   c.largeur === l.valeur
                     ? "border-orange bg-orange text-nuit"
                     : "border-bord bg-surface"
@@ -199,7 +200,7 @@ export function PanneauCase({
                             : [...c.rubriques, k],
                         })
                       }
-                      className={`min-h-10 rounded-full border-2 px-3 text-sm font-semibold ${
+                      className={`min-h-10 rounded-md border px-3 text-sm font-semibold ${
                         actif
                           ? "border-orange bg-orange text-nuit"
                           : "border-bord bg-surface"
@@ -242,7 +243,7 @@ export function PanneauCase({
               <PetitBouton
                 key={t}
                 onClick={() => changer({ terrain: t })}
-                className={`min-h-12 flex-1 rounded-xl border-2 text-sm font-bold ${c.terrain === t ? "border-orange bg-orange text-nuit" : "border-bord bg-surface"}`}
+                className={`min-h-12 flex-1 rounded-md border-2 text-sm font-bold ${c.terrain === t ? "border-orange bg-orange text-nuit" : "border-bord bg-surface"}`}
               >
                 {t === "demi" ? "Demi-terrain" : "Terrain complet"}
               </PetitBouton>
@@ -301,7 +302,7 @@ export function PanneauCase({
                 checked={c.a_cocher}
                 onChange={(e) => changer({ a_cocher: e.target.checked })}
               />
-              Cases à cocher ☐ au lieu de puces
+              Cases à cocher au lieu de puces
             </label>
           </>
         )}
@@ -381,7 +382,7 @@ export function PanneauCase({
                                 ),
                               })
                             }
-                            className={`w-32 rounded-lg border-2 border-bord bg-surface p-2 text-sm outline-none focus:border-orange ${
+                            className={`w-32 rounded-lg border border-bord bg-surface p-2 text-sm outline-none focus:border-orange ${
                               i === 0 ? "font-bold" : ""
                             }`}
                           />

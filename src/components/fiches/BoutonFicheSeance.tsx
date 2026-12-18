@@ -8,6 +8,7 @@ import { creerFiche, listerFiches } from "@/lib/donnees-fiches";
 import type { Seance } from "@/lib/donnees-seances";
 import { messageErreur } from "@/lib/regles";
 import { ficheDepuisSeance } from "@/lib/regles-fiches";
+import { FileText } from "lucide-react";
 
 export function BoutonFicheSeance({ seance }: { seance: Seance }) {
   const router = useRouter();
@@ -42,7 +43,7 @@ export function BoutonFicheSeance({ seance }: { seance: Seance }) {
         disabled={envoi || existante === undefined}
         onClick={ouvrir}
       >
-        {existante ? "📄 Ouvrir ma fiche montée" : "📄 Monter ma fiche (libre)"}
+        <FileText aria-hidden /> {existante ? "Ouvrir ma fiche montée" : "Monter ma fiche (libre)"}
       </Bouton>
       {erreur && <p className="mt-1 font-semibold text-danger">{erreur}</p>}
     </div>
