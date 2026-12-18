@@ -1,0 +1,73 @@
+/* =====================================================================
+   Coach Mikel — thème "parquet"
+   Couleurs : bois clair, orange ballon, bleu nuit. Thème clair et sombre.
+   Les couleurs sont des variables : on change ici, tout suit.
+   ===================================================================== */
+@import "tailwindcss";
+
+/* Le thème sombre s'active avec la classe .dark sur <html> (voir Theme.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --fond: #fbf6ef;
+  --surface: #ffffff;
+  --texte: #14213d;
+  --doux: #55607a;
+  --bord: #e7d8c4;
+  --orange: #f26b1d;
+  --nuit: #14213d;
+  --danger: #b42318;
+  --bois-1: #e9c49a;
+  --bois-2: #dcae7c;
+  --bois-ligne: #c8915b;
+  color-scheme: light;
+}
+
+.dark {
+  --fond: #0e1628;
+  --surface: #17223a;
+  --texte: #f3ede4;
+  --doux: #a9b1c2;
+  --bord: #2a3754;
+  --orange: #ff7a2e;
+  --nuit: #14213d;
+  --danger: #f97066;
+  --bois-1: #5e4129;
+  --bois-2: #523823;
+  --bois-ligne: #3f2a19;
+  color-scheme: dark;
+}
+
+/* On expose les variables à Tailwind : bg-fond, text-doux, border-bord, bg-orange… */
+@theme inline {
+  --color-fond: var(--fond);
+  --color-surface: var(--surface);
+  --color-texte: var(--texte);
+  --color-doux: var(--doux);
+  --color-bord: var(--bord);
+  --color-orange: var(--orange);
+  --color-nuit: var(--nuit);
+  --color-danger: var(--danger);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Bandeau en lames de parquet (dégradés CSS, aucune image à charger). */
+.parquet {
+  background-color: var(--bois-1);
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 119px, var(--bois-ligne) 119px 120px),
+    repeating-linear-gradient(0deg, var(--bois-1) 0 22px, var(--bois-2) 22px 23px, var(--bois-1) 23px 44px, var(--bois-ligne) 44px 45px);
+}
+
+/* Le focus clavier doit toujours se voir (accessibilité). */
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
